@@ -40,6 +40,35 @@ public class Validar extends HttpServlet {
                 response.sendRedirect("login.jsp");
 
             }
+        } else if (accion != null && accion.equalsIgnoreCase("Registrar")) {
+            String nombre = request.getParameter("regNombre");
+            String apellido = request.getParameter("regApellido");
+            String dni = request.getParameter("regDni");
+            String telefono = request.getParameter("regTelefono");
+            String email = request.getParameter("regEmail");
+            String pass = request.getParameter("regPass");
+
+            Usuario u = new Usuario();
+            u.setId(dao.generarProximoId());
+            u.setNombre(nombre);
+            u.setApellido(apellido);
+            u.setDni(dni);
+            u.setTelefono(telefono);
+            u.setEmail(email);
+            u.setContrasena(pass);
+
+            // Validación estricta: DNI (8 dígitos) y Celular Peruano (9 dígitos, inicia con
+            // 9)
+            if (dni != null && telefono != null && dni.matches("\\d{8}") && telefono.matches("9\\d{8}")) {
+                dao.registrar(u);
+            }
+
+            response.sendRedirect("login.jsp");
+        } else if (accion != null && accion.equalsIgnoreCase("Salir")) {
+            // Destruye la sesión actual del usuario
+            request.getSession().invalidate();
+            // Redirige al catálogo para verlo como invitado
+            response.sendRedirect("productos.jsp");
         }
     }
 
