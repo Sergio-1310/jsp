@@ -159,12 +159,13 @@ public class ControladorCarrito extends HttpServlet {
             String idDireccion = request.getParameter("idDireccionFinal");
             String idMetodoPago = request.getParameter("idMetodoPagoFinal");
 
-            // Aquí podrías guardar estos datos en las tablas 'pagos' y 'envios' de tu BD
-            // Por ahora, procesamos la lógica de compra existente
-            dao.procesarCompra(u.getId());
+            String idPedido = dao.procesarCompra(u.getId(), idDireccion, idMetodoPago);
 
-            // Redirigimos con un mensaje de éxito
-            response.sendRedirect("productos.jsp?msg=exito");
+            if (idPedido != null) {
+                response.sendRedirect("pedidoExito.jsp?id=" + idPedido);
+            } else {
+                response.sendRedirect("carrito.jsp?error=pago");
+            }
             return;
         }
     }

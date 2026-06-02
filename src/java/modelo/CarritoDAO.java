@@ -131,31 +131,113 @@ public class CarritoDAO {
         }
     }
 
-    public void procesarCompra(String idUsuario) {
-        // Simplificado: En un entorno real esto movería datos a la tabla 'pedidos'
-        String sqlGetCart = "SELECT id FROM carrito WHERE id_usuario = ?";
-        try (Connection con = cn.conectar()) {
-            PreparedStatement ps = con.prepareStatement(sqlGetCart);
-            ps.setString(1, idUsuario);
+    private String generarId(Connection con, String tabla, String prefijo, int subIndex) throws SQLException {
+        String sql = "SELECT id FROM " + tabla + " WHERE id LIKE ? ORDER BY id DESC LIMIT 1";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, prefijo + "%");
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
-                String idCarrito = rs.getString("id");
-
-                // Actualizar stock de productos
-                String sqlStock = "UPDATE productos SET stock = stock - cd.cantidad " +
-                        "FROM carrito_detalle cd WHERE productos.id = cd.id_producto AND cd.id_carrito = ?";
-                PreparedStatement psStock = con.prepareStatement(sqlStock);
-                psStock.setString(1, idCarrito);
-                psStock.executeUpdate();
-
-                // Limpiar carrito
-                String sqlDel = "DELETE FROM carrito_detalle WHERE id_carrito = ?";
-                PreparedStatement psDel = con.prepareStatement(sqlDel);
-                psDel.setString(1, idCarrito);
-                psDel.executeUpdate();
+                String ultimoId = rs.getString("id");
+                int numero = Integer.parseInt(ultimoId.substring(subIndex));
+                return String.format(prefijo + "%03d", numero + 1);
             }
+        }
+        return prefijo + "001";
+    }
+
+    public String procesarCompra(String idUsuario, String idDireccion, String idMetodoPago) {
+        String idPedido = null;
+        try (Connection con = cn.conectar()) {
+            con.setAutoCommit(false); // Iniciar transacción
+
+            // 1. Obtener items seleccionados
+            List<CarritoItem> items = listar(idUsuario);
+            List<CarritoItem> seleccionados = new ArrayList<>();
+            double total = 0;
+            for (CarritoItem i : items) {
+                if (i.isSeleccionado()) {
+                    seleccionados.add(i);
+                    total += i.getSubtotal();
+                }
+            }
+
+            if (seleccionados.isEmpty()) return null;
+
+            // 2. Generar IDs y crear Pedido
+            idPedido = generarId(con, "pedidos", "PED", 3);
+            String sqlPed = "INSERT INTO pedidos (id, id_usuario, estado) VALUES (?, ?, 'SOLICITADO')";
+            try (PreparedStatement ps = con.prepareStatement(sqlPed)) {
+                ps.setString(1, idPedido);
+                ps.setString(2, idUsuario);
+                ps.executeUpdate();
+            }
+
+            // 3. Crear Detalles y actualizar stock
+            String sqlDet = "INSERT INTO pedidos_detalle (id, id_pedido, id_producto, cantidad, precio) VALUES (?, ?, ?, ?, ?)";
+            String sqlStock = "UPDATE productos SET stock = stock - ? WHERE id = ?";
+            
+            // Obtenemos el punto de partida para los detalles
+            String ultimoPD = generarId(con, "pedidos_detalle", "PD", 2);
+            int numPD = Integer.parseInt(ultimoPD.substring(2));
+
+            for (CarritoItem i : seleccionados) {
+                String idPD = String.format("PD%03d", numPD++);
+                try (PreparedStatement psDet = con.prepareStatement(sqlDet)) {
+                    psDet.setString(1, idPD);
+                    psDet.setString(2, idPedido);
+                    psDet.setString(3, i.getIdProducto());
+                    psDet.setInt(4, i.getCantidad());
+                    psDet.setDouble(5, i.getPrecio());
+                    psDet.executeUpdate();
+                }
+                try (PreparedStatement psStk = con.prepareStatement(sqlStock)) {
+                    psStk.setInt(1, i.getCantidad());
+                    psStk.setString(2, i.getIdProducto());
+                    psStk.executeUpdate();
+                }
+            }
+
+            // 4. Registrar Pago
+            String idPago = generarId(con, "pagos", "PAG", 3);
+            String sqlPago = "INSERT INTO pagos (id, id_pedido, id_metodo_pago, monto, estado) VALUES (?, ?, ?, ?, 'APROBADO')";
+            try (PreparedStatement ps = con.prepareStatement(sqlPago)) {
+                ps.setString(1, idPago);
+                ps.setString(2, idPedido);
+                ps.setString(3, idMetodoPago);
+                ps.setDouble(4, total);
+                ps.executeUpdate();
+            }
+
+            // 5. Registrar Envío
+            String idEnvio = generarId(con, "envios", "ENV", 3);
+            // Si el primer envío debe ser ENV000 como pediste, ajustamos la lógica inicial
+            if(idEnvio.equals("ENV001")) {
+                String sqlCheckEnv = "SELECT COUNT(*) FROM envios";
+                try(PreparedStatement psC = con.prepareStatement(sqlCheckEnv); ResultSet rsC = psC.executeQuery()){
+                    if(rsC.next() && rsC.getInt(1) == 0) idEnvio = "ENV000";
+                }
+            }
+            
+            String sqlEnv = "INSERT INTO envios (id, id_pedido, id_direccion, estado) VALUES (?, ?, ?, 'PREPARACION')";
+            try (PreparedStatement ps = con.prepareStatement(sqlEnv)) {
+                ps.setString(1, idEnvio);
+                ps.setString(2, idPedido);
+                ps.setString(3, idDireccion);
+                ps.executeUpdate();
+            }
+
+            // 6. Limpiar carrito
+            String sqlClean = "DELETE FROM carrito_detalle WHERE seleccionado = true AND id_carrito = (SELECT id FROM carrito WHERE id_usuario = ?)";
+            try (PreparedStatement ps = con.prepareStatement(sqlClean)) {
+                ps.setString(1, idUsuario);
+                ps.executeUpdate();
+            }
+
+            con.commit();
+            return idPedido;
         } catch (Exception e) {
             e.printStackTrace();
+            return null;
         }
     }
 }

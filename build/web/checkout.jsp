@@ -114,15 +114,15 @@
                     <div class="space-y-4 mb-8">
                         <div class="flex justify-between text-ink-400 text-sm">
                             <span>Subtotal</span>
-                            <span>S/ <%= String.format("%.22f", total * 0.82) %></span>
+                            <span>S/ <%= String.format("%.2f", total * 0.82) %></span>
                         </div>
                         <div class="flex justify-between text-ink-400 text-sm">
                             <span>IGV (18%)</span>
                             <span>S/ <%= String.format("%.2f", total * 0.18) %></span>
                         </div>
                         <div class="flex justify-between items-end border-t border-ink-700 pt-5">
-                            <span class="text-white font-bold uppercase">Total a pagar</span>
-                            <span class="font-display text-4xl font-800 text-volt">S/ <%= String.format("%.2f", total) %></span>
+                            <span class="text-white font-bold uppercase shrink-0">Total a pagar</span>
+                            <span class="font-display text-3xl font-800 text-volt whitespace-nowrap ml-2">S/ <%= String.format("%.2f", total) %></span>
                         </div>
                     </div>
 
