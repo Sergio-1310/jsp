@@ -23,28 +23,11 @@
 <head>
     <meta charset="UTF-8">
     <title>¡Gracias por tu compra! - TechStore</title>
+    <!-- Estilos y Scripts Core -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/tailwind-config.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Mulish:wght@400;600&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = { theme: { extend: { colors: { 
-            ink: { 950:'#080810', 900:'#0f0f1a', 800:'#161625', 700:'#1e1e30', 600:'#28283e', 500:'#3a3a54', 400:'#5a5a7a', 300:'#8888aa', 100:'#d8d8ee' },
-            volt: { DEFAULT:'#c8ff00', dark:'#a0cc00' }
-        }, fontFamily: { display:['Syne'], body:['Mulish'] } } } }
-    </script>
-    <style>
-        body { background: #080810; color: #d8d8ee; font-family: 'Mulish'; }
-        @media print {
-            @page { size: A4; margin: 1cm; }
-            body { background: white !important; color: black !important; }
-            nav, .no-print, button, .navbar, .bg-volt\/20 { display: none !important; }
-            .print-container { display: block !important; padding: 0 !important; margin: 0 !important; width: 100% !important; }
-            .bg-ink-800, .bg-ink-900, .bg-ink-800\/50 { background: white !important; border: 1px solid #ddd !important; color: black !important; box-shadow: none !important; }
-            .text-white, .text-ink-100, .text-ink-300, .text-ink-500, .text-volt { color: black !important; }
-            .border-ink-600, .border-ink-700, .border-ink-700\/50 { border-color: #000 !important; }
-            .voucher-header { border: 2px solid black; padding: 10px; text-align: center; }
-            .font-mono { font-family: monospace; }
-        }
-    </style>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="bg-ink-950 min-h-screen">
     <div class="no-print">
@@ -144,11 +127,12 @@
 
         <div class="mt-12 flex flex-col sm:flex-row gap-4 justify-center no-print">
             <a href="productos.jsp" class="px-8 py-4 bg-volt text-ink-950 rounded-2xl font-display font-800 hover:bg-volt-dark transition-all">SEGUIR COMPRANDO</a>
-            <button onclick="window.print()" class="px-8 py-4 border border-ink-600 text-ink-100 rounded-2xl font-display font-800 hover:bg-ink-800 transition-all flex items-center justify-center gap-2">
+            <button id="print-button" class="px-8 py-4 border border-ink-600 text-ink-100 rounded-2xl font-display font-800 hover:bg-ink-800 transition-all flex items-center justify-center gap-2">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                 IMPRIMIR COMPROBANTE
             </button>
         </div>
     </div>
 </body>
+<script src="js/pedidoExito.js" defer></script>
 </html>

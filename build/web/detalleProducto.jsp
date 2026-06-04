@@ -15,15 +15,11 @@
 <head>
     <meta charset="UTF-8">
     <title><%= p.getNombre() %> - TechStore</title>
+    <!-- Estilos y Scripts Core -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/tailwind-config.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Mulish:wght@400;600&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = { theme: { extend: { colors: { 
-            ink: { 950:'#080810', 900:'#0f0f1a', 800:'#161625', 700:'#1e1e30', 600:'#28283e', 500:'#3a3a54', 400:'#5a5a7a', 300:'#8888aa', 100:'#d8d8ee' },
-            volt: { DEFAULT:'#c8ff00', dark:'#a0cc00' }
-        }, fontFamily: { display:['Syne'], body:['Mulish'] } } } }
-    </script>
-    <style>body { background: #080810; color: #d8d8ee; font-family: 'Mulish'; }</style>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="min-h-screen pb-20">
     <%@ include file="navbar.jsp" %>
@@ -38,7 +34,7 @@
             <!-- Info del Producto -->
             <div class="flex flex-col justify-center">
                 <span class="text-xs font-900 text-volt uppercase tracking-[0.2em] mb-2"><%= (p.getCategoria() != null) ? p.getCategoria().getNombre() : "Sin Categoría" %></span>
-                <h1 class="font-display text-4xl font-800 text-white mb-4"><%= p.getNombre() %></h1>
+                <h1 class="font-display text-4xl font-800 text-ink-100 mb-4"><%= p.getNombre() %></h1>
                 <p class="text-ink-300 leading-relaxed mb-8"><%= p.getDescripcion() %></p>
                 
                 <div class="font-display text-5xl font-800 text-volt mb-8">S/ <%= p.getPrecio() %></div>
@@ -73,7 +69,7 @@
                 <div class="comment-item bg-ink-800/50 border border-ink-700 p-6 rounded-2xl <%= i >= 6 ? "hidden" : "" %>">
                     <div class="flex justify-between items-start mb-4">
                         <div>
-                            <p class="text-sm font-bold text-white"><%= c.getUsuarioNombre() %> <%= c.getUsuarioApellido() %></p>
+                            <p class="text-sm font-bold text-ink-100"><%= c.getUsuarioNombre() %> <%= c.getUsuarioApellido() %></p>
                             <p class="text-[10px] text-ink-500"><%= new java.text.SimpleDateFormat("dd MMM, yyyy").format(c.getFecha()) %></p>
                         </div>
                     </div>
@@ -85,7 +81,7 @@
 
             <% if(comentarios.size() > 6) { %>
             <div class="mt-10 text-center">
-                <button id="btn-load-more" onclick="showAllComments()" class="text-xs font-900 text-ink-400 border border-ink-600 px-8 py-3 rounded-full hover:text-white hover:border-volt transition-all">MOSTRAR MÁS COMENTARIOS</button>
+                <button id="btn-load-more" onclick="showAllComments()" class="text-xs font-900 text-ink-400 border border-ink-600 px-8 py-3 rounded-full hover:text-ink-50 hover:border-volt transition-all">MOSTRAR MÁS COMENTARIOS</button>
             </div>
             <% } else if(comentarios.isEmpty()) { %>
                 <p class="text-center text-ink-500 italic py-10 border border-dashed border-ink-700 rounded-3xl">Aún no hay reseñas para este producto.</p>

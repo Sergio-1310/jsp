@@ -13,18 +13,11 @@
 <head>
     <meta charset="UTF-8">
     <title>TechStore - Mi Carrito</title>
+    <!-- Estilos y Scripts Core -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/tailwind-config.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Mulish:wght@400;600&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = { theme: { extend: { colors: { 
-            ink: { 950:'#080810', 900:'#0f0f1a', 800:'#161625', 700:'#1e1e30', 600:'#28283e', 500:'#3a3a54', 400:'#5a5a7a', 300:'#8888aa', 100:'#d8d8ee' },
-            volt: { DEFAULT:'#c8ff00', dark:'#a0cc00' }
-        }, fontFamily: { display:['Syne'], body:['Mulish'] } } } }
-    </script>
-    <style>
-        body { background: #080810; color: #d8d8ee; font-family: 'Mulish'; }
-        select option { background: #1e1e30; color: #d8d8ee; }
-    </style>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="bg-ink-950 text-ink-100 font-body min-h-screen pb-20">
     <%@ include file="navbar.jsp" %>
@@ -40,7 +33,7 @@
                         <input type="checkbox" id="select-all" class="w-5 h-5 rounded border-ink-600 bg-ink-700 text-volt focus:ring-volt" onchange="toggleAll(this)">
                         <span class="text-sm font-semibold uppercase tracking-wider text-ink-300">Seleccionar todo</span>
                     </label>
-                    <a href="productos.jsp" class="text-xs text-ink-400 hover:text-white transition-colors">← Seguir comprando</a>
+                    <a href="productos.jsp" class="text-xs text-ink-400 hover:text-ink-50 transition-colors">← Seguir comprando</a>
                 </div>
 
                 <div class="space-y-3">
@@ -62,7 +55,7 @@
                             </div>
                             
                             <div class="flex-1 min-w-0">
-                                <h3 class="font-bold text-lg text-white truncate"><%= i.getNombre() %></h3>
+                                <h3 class="font-bold text-lg text-ink-50 truncate"><%= i.getNombre() %></h3>
                                 <div class="flex items-center gap-4 mt-2">
                                     <select onchange="updateQty(this, '<%= i.getId() %>', this.value)" class="bg-ink-700 border border-ink-600 text-ink-100 text-sm rounded-lg px-2 py-1 focus:border-volt outline-none">
                                         <% for(int s=1; s <= stockMax; s++) { %>
@@ -92,12 +85,12 @@
             <!-- RESUMEN DE ORDEN (DERECHA) -->
             <div class="lg:col-span-1">
                 <div class="bg-ink-800 border border-ink-600 rounded-3xl p-6 sticky top-24">
-                    <h2 class="font-display text-xl font-800 text-white mb-6 uppercase tracking-wider border-b border-ink-700 pb-4">Resumen de orden</h2>
+                    <h2 class="font-display text-xl font-800 text-ink-50 mb-6 uppercase tracking-wider border-b border-ink-700 pb-4">Resumen de orden</h2>
                     
                     <div class="space-y-4 mb-8">
                         <div class="flex justify-between text-ink-300">
                             <span>Productos seleccionados</span>
-                            <span id="summary-count" class="font-bold text-white">0</span>
+                            <span id="summary-count" class="font-bold text-ink-50">0</span>
                         </div>
                         <div class="flex justify-between items-end border-t border-ink-700 pt-4">
                             <span class="text-ink-400 text-sm uppercase">Monto Total</span>
@@ -117,81 +110,6 @@
         </div>
     </div>
 
-    <script>
-        function toggleAll(master) {
-            const checkboxes = document.querySelectorAll('.item-checkbox');
-            fetch('ControladorCarrito?accion=seleccionarTodo&estado=' + master.checked)
-            .then(() => {
-                checkboxes.forEach(cb => cb.checked = master.checked);
-                updateSummary();
-            });
-        }
-
-        function updateSummary() {
-            const items = document.querySelectorAll('.cart-item');
-            if (items.length === 0) {
-                const container = document.querySelector('.lg\\:col-span-2 .space-y-3');
-                if(container) container.innerHTML = '<div class="bg-ink-800 border border-ink-600 rounded-3xl p-20 text-center text-ink-400 italic">Tu carrito está vacío.</div>';
-                const btnComprar = document.querySelector('button[name="accion"][value="comprar"]');
-                if(btnComprar) btnComprar.disabled = true;
-            }
-            
-            let count = 0;
-            let total = 0;
-
-            items.forEach(item => {
-                const cb = item.querySelector('.item-checkbox');
-                if (cb.checked) {
-                    count++;
-                    const subtotal = parseFloat(item.querySelector('.subtotal-val').dataset.rawSubtotal);
-                    total += subtotal;
-                }
-            });
-
-            document.getElementById('summary-count').textContent = count;
-            document.getElementById('summary-total').textContent = 'S/ ' + total.toFixed(2);
-        }
-
-        function syncSelection(id, estado) {
-            fetch('ControladorCarrito?accion=seleccionar&id=' + id + '&estado=' + estado)
-            .then(() => updateSummary());
-        }
-
-        function updateQty(select, id, val) {
-            fetch('ControladorCarrito?accion=actualizar&id=' + id + '&cantidad=' + val)
-            .then(res => res.text()).then(data => {
-                if(data.trim() === 'ok') {
-                    const row = select.closest('.cart-item');
-                    const price = parseFloat(row.dataset.price);
-                    const newSub = price * parseInt(val);
-                    const subElem = row.querySelector('.subtotal-val');
-                    subElem.dataset.rawSubtotal = newSub;
-                    subElem.textContent = 'S/ ' + newSub.toFixed(2);
-                    updateSummary();
-                }
-            });
-        }
-
-        function deleteItem(btn, id) {
-            fetch('ControladorCarrito?accion=eliminar&id=' + id + '&ajax=true')
-            .then(res => res.text()).then(data => {
-                if(data.trim() === 'ok') {
-                    btn.closest('.cart-item').remove();
-                    updateSummary();
-                    
-                    // Actualizar el contador del navbar si existe
-                    const badge = document.getElementById('cart-count-badge');
-                    if(badge) {
-                        let currentCount = parseInt(badge.textContent) - 1;
-                        badge.textContent = currentCount;
-                        if(currentCount <= 0) badge.classList.add('hidden');
-                    }
-                }
-            });
-        }
-
-        // Inicializar resumen al cargar
-        window.onload = updateSummary;
-    </script>
+    <script src="js/carrito.js" defer></script>
 </body>
 </html>

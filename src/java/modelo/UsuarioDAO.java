@@ -87,4 +87,105 @@ public class UsuarioDAO {
         }
         return res;
     }
+    
+    public Usuario obtenerPorId(String id) {
+
+        Usuario u = null;
+
+        String sql = "SELECT * FROM usuarios WHERE id=?";
+
+        try (Connection con = cn.conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, id);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+
+                u = new Usuario();
+
+                u.setId(rs.getString("id"));
+                u.setEmail(rs.getString("email"));
+                u.setContrasena(rs.getString("contrasena"));
+                u.setRol(rs.getString("rol"));
+                u.setNombre(rs.getString("nombre"));
+                u.setApellido(rs.getString("apellido"));
+                u.setDni(rs.getString("dni"));
+                u.setTelefono(rs.getString("telefono"));
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return u;
+    }
+    
+    public boolean actualizarPerfil(Usuario u) {
+
+        String sql =
+                "UPDATE usuarios " +
+                "SET nombre=?, apellido=?, dni=?, telefono=? " +
+                "WHERE id=?";
+
+        try (Connection con = cn.conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, u.getNombre());
+            ps.setString(2, u.getApellido());
+            ps.setString(3, u.getDni());
+            ps.setString(4, u.getTelefono());
+            ps.setString(5, u.getId());
+
+            return ps.executeUpdate() > 0;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+    
+    public boolean cambiarPassword(
+            String idUsuario,
+            String actual,
+            String nueva) {
+
+        String verificar =
+                "SELECT * FROM usuarios " +
+                "WHERE id=? AND contrasena=?";
+
+        String actualizar =
+                "UPDATE usuarios " +
+                "SET contrasena=? " +
+                "WHERE id=?";
+
+        try (Connection con = cn.conectar()) {
+
+            PreparedStatement ps1 =
+                    con.prepareStatement(verificar);
+
+            ps1.setString(1, idUsuario);
+            ps1.setString(2, actual);
+
+            ResultSet rs = ps1.executeQuery();
+
+            if (rs.next()) {
+
+                PreparedStatement ps2 =
+                        con.prepareStatement(actualizar);
+
+                ps2.setString(1, nueva);
+                ps2.setString(2, idUsuario);
+
+                return ps2.executeUpdate() > 0;
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
 }

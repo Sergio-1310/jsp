@@ -18,9 +18,15 @@ public class ControladorCarrito extends HttpServlet {
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         String accion = request.getParameter("accion");
+        // Protección contra nulos para evitar errores 500
+        if (accion == null) {
+            response.sendRedirect("carrito.jsp");
+            return;
+        }
+
         Usuario u = (Usuario) request.getSession().getAttribute("usuario");
 
-        if (accion.equals("agregar")) {
+        if ("agregar".equals(accion)) {
             String idProd = request.getParameter("id");
             CarritoItem itemResponse = null;
 
@@ -80,7 +86,7 @@ public class ControladorCarrito extends HttpServlet {
             return;
         }
 
-        if (accion.equals("actualizar")) {
+        if ("actualizar".equals(accion)) {
             String id = request.getParameter("id");
             int cantidad = Integer.parseInt(request.getParameter("cantidad"));
             if (u != null) {
@@ -103,7 +109,7 @@ public class ControladorCarrito extends HttpServlet {
             return;
         }
 
-        if (accion.equals("seleccionar")) {
+        if ("seleccionar".equals(accion)) {
             String id = request.getParameter("id");
             boolean estado = Boolean.parseBoolean(request.getParameter("estado"));
             if (u != null) {
@@ -124,7 +130,7 @@ public class ControladorCarrito extends HttpServlet {
             return;
         }
 
-        if (accion.equals("seleccionarTodo")) {
+        if ("seleccionarTodo".equals(accion)) {
             boolean estado = Boolean.parseBoolean(request.getParameter("estado"));
             if (u != null) {
                 dao.actualizarSeleccionTodo(u.getId(), estado);
@@ -145,7 +151,7 @@ public class ControladorCarrito extends HttpServlet {
             return;
         }
 
-        if (accion.equals("eliminar")) {
+        if ("eliminar".equals(accion)) {
             String idItem = request.getParameter("id");
             dao.eliminarItem(idItem);
             if (request.getParameter("ajax") != null) {
@@ -154,10 +160,16 @@ public class ControladorCarrito extends HttpServlet {
                 response.sendRedirect("carrito.jsp");
             }
             return;
-        } else if (accion.equals("finalizarCompra")) {
+        } else if ("finalizarCompra".equals(accion)) {
             // Capturamos los datos finales elegidos en checkout.jsp
             String idDireccion = request.getParameter("idDireccionFinal");
             String idMetodoPago = request.getParameter("idMetodoPagoFinal");
+
+            // Validación de seguridad para evitar compras incompletas por fallos en JS
+            if (idDireccion == null || idMetodoPago == null || idDireccion.isEmpty() || idMetodoPago.isEmpty()) {
+                response.sendRedirect("carrito.jsp?error=datos_insuficientes");
+                return;
+            }
 
             String idPedido = dao.procesarCompra(u.getId(), idDireccion, idMetodoPago);
 

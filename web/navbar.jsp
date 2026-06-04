@@ -6,6 +6,7 @@
     CarritoDAO cDao_nav = new CarritoDAO();
     ProductoDAO pDao_nav = new ProductoDAO();
     List<Producto> productos_nav = pDao_nav.listar();
+    List<Categoria> categorias_nav = pDao_nav.listarCategorias();
     List<CarritoItem> cartItems_nav;
     if (user_nav != null) {
         cartItems_nav = cDao_nav.listar(user_nav.getId());
@@ -13,37 +14,55 @@
         cartItems_nav = (List<CarritoItem>) session.getAttribute("guestCart");
         if (cartItems_nav == null) cartItems_nav = new java.util.ArrayList<>();
     }
-    double total_nav = 0;
-%>
-<style>
-    .cart-sidebar { transform: translateX(100%); transition: transform 0.3s ease; }
-    .cart-sidebar.open { transform: translateX(0); }
-    #search-results-dropdown::-webkit-scrollbar { width: 4px; }
-    #search-results-dropdown::-webkit-scrollbar-thumb { background: #3a3a54; border-radius: 10px; }
-    .animate-pop { animation: pop 0.3s ease-out; }
-    @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
-    .animate-fade-up { animation: fadeUp 0.2s ease-out forwards; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-</style>
+    double total_nav = 0; %>
 
-<nav class="sticky top-0 z-50 bg-ink-900/90 backdrop-blur-md border-b border-ink-700 px-6 flex items-center h-16 gap-6 w-full">
-    <div class="font-display text-xl font-800 tracking-widest text-volt flex-shrink-0 cursor-pointer" onclick="location.href='productos.jsp'">TECHSTORE</div>
-    
-    <div class="flex-1 max-w-md mx-auto relative group">
-        <div class="relative">
-            <input type="text" id="nav-search" placeholder="¿Qué tecnología buscas hoy?" 
-                   class="w-full bg-ink-800 border border-ink-600 rounded-full py-2 px-5 pr-12 text-sm text-ink-100 focus:border-volt/50 transition-all outline-none"
-                   oninput="handleLiveSearch(this.value)" onkeydown="if(event.key==='Enter') performSearch()">
-            <button onclick="performSearch()" class="absolute right-4 top-1/2 -translate-y-1/2 text-ink-400 hover:text-volt transition-colors">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+<script src="js/theme.js"></script>
+
+<nav class="sticky top-0 z-50 bg-ink-900/90 backdrop-blur-md border-b border-ink-700 px-6 flex items-center h-16 w-full">
+    <!-- Lado Izquierdo (Logo) -->
+    <div class="flex-1 flex justify-start">
+        <div class="font-display text-xl font-800 tracking-widest text-volt cursor-pointer" onclick="location.href='productos.jsp'">TECHSTORE</div>
+    </div>
+
+    <!-- Centro (Categorías + Buscador) -->
+    <div class="flex items-center gap-4 max-w-2xl w-full justify-center">
+        <!-- BOTÓN CATEGORÍAS -->
+        <div class="relative flex-shrink-0">
+            <button onclick="toggleCategoriesDropdown(event)" class="flex items-center gap-2 px-4 py-2 bg-ink-800 border border-ink-600 rounded-full text-sm font-bold text-ink-300 hover:text-volt hover:border-volt/50 transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                Categorías
             </button>
+            <div id="categories-dropdown" class="hidden absolute top-full left-0 mt-2 w-56 bg-ink-800 border border-ink-600 rounded-2xl shadow-2xl overflow-hidden z-50 animate-fade-up">
+                <div class="py-2">
+                <a href="categorias.jsp?page=1" class="flex items-center gap-3 px-5 py-2.5 text-xs text-ink-300 hover:bg-ink-700 hover:text-volt transition-colors font-bold uppercase tracking-tighter">Ver todo</a>
+                    <div class="h-px bg-ink-700 mx-3 my-1"></div>
+                    <% for(Categoria c : categorias_nav) { %>
+                    <a href="categorias.jsp?id_categoria=<%= c.getId() %>" class="flex items-center gap-3 px-5 py-2.5 text-xs text-ink-300 hover:bg-ink-700 hover:text-volt transition-colors">
+                        <%= c.getNombre() %>
+                    </a>
+                    <% } %>
+                </div>
+            </div>
         </div>
-        <div id="search-results-dropdown" class="hidden absolute top-full left-0 right-0 mt-2 bg-ink-800 border border-ink-600 rounded-2xl shadow-2xl overflow-hidden z-50">
-            <div id="results-list" class="max-h-64 overflow-y-auto divide-y divide-ink-700"></div>
+
+        <!-- BUSCADOR -->
+        <div class="flex-1 max-w-md relative group">
+            <div class="relative">
+                <input type="text" id="nav-search" placeholder="¿Qué tecnología buscas hoy?" 
+                       class="w-full bg-ink-800 border border-ink-600 rounded-full py-2 px-5 pr-12 text-sm text-ink-100 focus:border-volt/50 transition-all outline-none"
+                       oninput="handleLiveSearch(this.value)" onkeydown="if(event.key==='Enter') performSearch()">
+                <button onclick="performSearch()" class="absolute right-4 top-1/2 -translate-y-1/2 text-ink-400 hover:text-volt transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </button>
+            </div>
+            <div id="search-results-dropdown" class="hidden absolute top-full left-0 right-0 mt-2 bg-ink-800 border border-ink-600 rounded-2xl shadow-2xl overflow-hidden z-50">
+                <div id="results-list" class="max-h-64 overflow-y-auto divide-y divide-ink-700"></div>
+            </div>
         </div>
     </div>
 
-    <div class="flex items-center gap-5 flex-shrink-0">
+    <!-- Lado Derecho (Iconos) -->
+    <div class="flex-1 flex items-center gap-5 justify-end">
         <div class="relative">
             <div class="flex items-center gap-2 group cursor-pointer" onclick="<%= user_nav == null ? "location.href='login.jsp'" : "toggleUserDropdown(event)" %>">
                 <div class="w-10 h-10 flex items-center justify-center bg-ink-800 border border-ink-600 rounded-full text-ink-300 group-hover:text-volt group-hover:border-volt/50 transition-all">
@@ -60,14 +79,24 @@
                     <p class="text-[10px] text-ink-500 font-900 uppercase tracking-widest mb-1">Usuario</p>
                     <p class="text-sm font-bold text-ink-50 truncate"><%= user_nav.getNombre() %> <%= user_nav.getApellido() %></p>
                 </div>
+                <div class="px-5 py-2 flex items-center justify-between bg-ink-700/10">
+                    <span class="text-[9px] text-ink-400 font-900 uppercase tracking-widest">TEMA</span>
+                    <div class="flex items-center gap-2">
+                        <span id="label-noche" class="text-[8px] font-900 uppercase tracking-tighter transition-colors">NOCHE</span>
+                        <button onclick="toggleTheme(event)" id="theme-toggle" class="relative w-8 h-4 bg-ink-600 rounded-full transition-colors focus:outline-none">
+                            <div id="theme-ball" class="absolute top-0.5 left-0.5 w-3 h-3 bg-volt rounded-full transition-transform duration-200"></div>
+                        </button>
+                        <span id="label-dia" class="text-[8px] font-900 uppercase tracking-tighter transition-colors">DIA</span>
+                    </div>
+                </div>
                 <div class="h-px bg-ink-600 mx-3"></div>
                 <div class="py-2">
                     <a href="pedidos.jsp" class="flex items-center gap-3 px-5 py-2.5 text-xs text-ink-300 hover:bg-ink-700 hover:text-volt transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg> Mis pedidos</a>
                     <a href="resenas.jsp" class="flex items-center gap-3 px-5 py-2.5 text-xs text-ink-300 hover:bg-ink-700 hover:text-volt transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg> Mis reseñas</a>
-                    <a href="#" class="flex items-center gap-3 px-5 py-2.5 text-xs text-ink-300 hover:bg-ink-700 hover:text-volt transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg> Mi perfil</a>
+                    <a href="perfil.jsp" class="flex items-center gap-3 px-5 py-2.5 text-xs text-ink-300 hover:bg-ink-700 hover:text-volt transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg> Mi perfil</a>
                 </div>
                 <div class="h-px bg-ink-600 mx-3"></div>
-                <a href="Validar?accion=Salir" class="flex items-center gap-3 px-5 py-3 text-xs text-red-400 font-bold hover:bg-red-500/10 transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg> Cerrar sesión</a>
+                <a href="ControladorUsuario?accion=Salir" class="flex items-center gap-3 px-5 py-3 text-xs text-red-400 font-bold hover:bg-red-500/10 transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg> Cerrar sesión</a>
             </div>
             <% } %>
         </div>
@@ -81,7 +110,7 @@
 <div id="cart-sidebar" class="cart-sidebar fixed right-0 top-0 bottom-0 w-80 bg-ink-800 border-l border-ink-600 z-50 flex flex-col shadow-2xl">
     <div class="p-6 border-b border-ink-600 flex justify-between items-center">
         <span class="font-display font-800 text-lg">TU CARRITO</span>
-        <button onclick="document.getElementById('cart-sidebar').classList.remove('open')" class="text-ink-400 hover:text-white transition-colors">×</button>
+        <button onclick="document.getElementById('cart-sidebar').classList.remove('open')" class="text-ink-400 hover:text-ink-50 transition-colors">×</button>
     </div>
     <div id="sidebar-items-container" class="flex-1 overflow-y-auto p-4 space-y-4">
         <% for(CarritoItem item : cartItems_nav) { 
@@ -119,8 +148,67 @@
 </div>
 
 <script>
-    function toggleUserDropdown(e) { if(e) e.stopPropagation(); const d = document.getElementById('user-dropdown'); if(d) d.classList.toggle('hidden'); }
-    window.addEventListener('click', () => { const d = document.getElementById('user-dropdown'); if (d && !d.classList.contains('hidden')) d.classList.add('hidden'); });
+    function updateThemeUI() {
+        const isDark = document.documentElement.classList.contains('dark');
+        const ball = document.getElementById('theme-ball');
+        const labelDia = document.getElementById('label-dia');
+        const labelNoche = document.getElementById('label-noche');
+        
+        if(ball) {
+            ball.style.transform = isDark ? 'translateX(0)' : 'translateX(1rem)';
+        }
+
+        if(labelDia && labelNoche) {
+            if(isDark) {
+                labelNoche.classList.add('text-volt');
+                labelNoche.classList.remove('text-ink-500');
+                labelDia.classList.add('text-ink-500');
+                labelDia.classList.remove('text-volt');
+            } else {
+                labelDia.classList.add('text-volt');
+                labelDia.classList.remove('text-ink-500');
+                labelNoche.classList.add('text-ink-500');
+                labelNoche.classList.remove('text-volt');
+            }
+        }
+    }
+
+    function toggleTheme(e) {
+        if(e) e.stopPropagation();
+        const html = document.documentElement;
+        if (html.classList.contains('dark')) {
+            html.classList.remove('dark');
+            localStorage.setItem('theme', 'light');
+        } else {
+            html.classList.add('dark');
+            localStorage.setItem('theme', 'dark');
+        }
+        updateThemeUI();
+    }
+
+    function toggleUserDropdown(e) { 
+        if(e) e.stopPropagation(); 
+        const d = document.getElementById('user-dropdown'); 
+        const c = document.getElementById('categories-dropdown');
+        if(c) c.classList.add('hidden');
+        if(d) d.classList.toggle('hidden'); 
+    }
+
+    function toggleCategoriesDropdown(e) {
+        if(e) e.stopPropagation();
+        const d = document.getElementById('categories-dropdown');
+        const u = document.getElementById('user-dropdown');
+        if(u) u.classList.add('hidden');
+        if(d) d.classList.toggle('hidden');
+    }
+
+    window.addEventListener('click', () => {
+        const u = document.getElementById('user-dropdown');
+        if (u && !u.classList.contains('hidden')) u.classList.add('hidden');
+        const c = document.getElementById('categories-dropdown');
+        if (c && !c.classList.contains('hidden')) c.classList.add('hidden');
+    });
+    
     function handleCheckout() { if(<%= user_nav == null %>) { alert("Inicia sesión para finalizar tu compra."); window.location.href = 'login.jsp'; return false; } return true; }
 
     const products_nav = [ <% for(Producto p_nav : productos_nav) { %> { id: '<%= p_nav.getId() %>', nombre: '<%= (p_nav.getNombre() != null ? p_nav.getNombre().replace("'", "\\'") : "") %>', precio: '<%= p_nav.getPrecio() %>' }, <% } %> ];
@@ -268,5 +356,8 @@
     }
 
     function updateQty(id, val) { fetch('ControladorCarrito?accion=actualizar&id=' + id + '&cantidad=' + val).then(() => location.reload()); }
-    document.addEventListener('DOMContentLoaded', updateSidebarTotal);
+    document.addEventListener('DOMContentLoaded', () => {
+        updateSidebarTotal();
+        updateThemeUI();
+    });
 </script>
