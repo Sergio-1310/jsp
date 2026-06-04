@@ -28,22 +28,18 @@
 <head>
     <meta charset="UTF-8">
     <title>Mis Pedidos - TechStore</title>
+    <!-- Estilos y Scripts Core -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/tailwind-config.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Mulish:wght@400;600&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = { theme: { extend: { colors: { 
-            ink: { 950:'#080810', 900:'#0f0f1a', 800:'#161625', 700:'#1e1e30', 600:'#28283e', 500:'#3a3a54', 400:'#5a5a7a', 300:'#8888aa', 100:'#d8d8ee' },
-            volt: { DEFAULT:'#c8ff00', dark:'#a0cc00' }
-        }, fontFamily: { display:['Syne'], body:['Mulish'] } } } }
-    </script>
-    <style>body { background: #080810; color: #d8d8ee; font-family: 'Mulish'; }</style>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="bg-ink-950 min-h-screen pb-20">
     <%@ include file="navbar.jsp" %>
 
     <div class="max-w-5xl mx-auto py-12 px-6">
         <header class="mb-10">
-            <h1 class="font-display text-4xl font-800 text-white uppercase tracking-tight">Historial de <span class="text-volt">Pedidos</span></h1>
+            <h1 class="font-display text-4xl font-800 text-ink-50 uppercase tracking-tight">Historial de <span class="text-volt">Pedidos</span></h1>
             <p class="text-ink-400 mt-2">Gestiona y revisa el detalle de todas tus compras.</p>
         </header>
 
@@ -62,7 +58,7 @@
                 <div class="p-6 md:p-8 border-b border-ink-700 flex flex-wrap justify-between items-center gap-4 bg-ink-900/30">
                     <div>
                         <span class="text-[10px] text-ink-500 font-900 uppercase tracking-widest block mb-1">ID Pedido</span>
-                        <h3 class="font-mono font-bold text-white text-lg">#<%= idPed %></h3>
+                        <h3 class="font-mono font-bold text-ink-50 text-lg">#<%= idPed %></h3>
                     </div>
                     <div>
                         <span class="text-[10px] text-ink-500 font-900 uppercase tracking-widest block mb-1">Fecha</span>
@@ -82,7 +78,7 @@
                 <div class="p-6 md:p-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
                     <!-- Columna: Productos -->
                     <div>
-                        <h4 class="text-white font-bold mb-4 flex items-center gap-2 text-sm uppercase tracking-widest">
+                        <h4 class="text-ink-50 font-bold mb-4 flex items-center gap-2 text-sm uppercase tracking-widest">
                             <svg class="w-4 h-4 text-volt" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                             Artículos Comprados
                         </h4>
@@ -93,7 +89,7 @@
                                 while(rsD.next()) { %>
                                 <div class="flex justify-between items-center bg-ink-700/30 p-4 rounded-2xl border border-ink-700">
                                     <span class="text-ink-100 text-sm font-medium"><%= rsD.getString("nombre") %> <span class="text-ink-500 ml-2">x<%= rsD.getInt("cantidad") %></span></span>
-                                    <span class="text-white font-bold text-sm">S/ <%= String.format("%.2f", rsD.getDouble("precio") * rsD.getInt("cantidad")) %></span>
+                                    <span class="text-ink-50 font-bold text-sm">S/ <%= String.format("%.2f", rsD.getDouble("precio") * rsD.getInt("cantidad")) %></span>
                                 </div>
                             <% } } %>
                         </div>
@@ -101,17 +97,17 @@
 
                     <!-- Columna: Envío y Pago -->
                     <div class="space-y-6">
-                        <div class="bg-ink-900/50 p-6 rounded-3xl border border-ink-700/50">
+                        <div class="bg-ink-900/50 p-6 rounded-3xl border border-ink-600">
                             <h4 class="text-ink-400 text-[10px] font-900 uppercase tracking-[0.2em] mb-3">Dirección de Destino</h4>
-                            <p class="text-white font-bold"><%= rs.getString("direccion") %></p>
+                            <p class="text-ink-50 font-bold"><%= rs.getString("direccion") %></p>
                             <p class="text-ink-300 text-sm"><%= rs.getString("ciudad") %></p>
                             <% if(rs.getString("referencia") != null) { %><p class="text-ink-500 text-xs italic mt-2">Ref: <%= rs.getString("referencia") %></p><% } %>
                         </div>
-                        <div class="bg-ink-900/50 p-6 rounded-3xl border border-ink-700/50">
+                        <div class="bg-ink-900/50 p-6 rounded-3xl border border-ink-600">
                             <h4 class="text-ink-400 text-[10px] font-900 uppercase tracking-[0.2em] mb-3">Método de Pago</h4>
                             <div class="flex items-center gap-3">
                                 <div class="w-8 h-8 bg-volt/10 rounded-lg flex items-center justify-center text-volt"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg></div>
-                                <p class="text-white font-semibold text-sm"><%= rs.getString("metodo_pago") %></p>
+                                <p class="text-ink-50 font-semibold text-sm"><%= rs.getString("metodo_pago") %></p>
                             </div>
                         </div>
                     </div>
@@ -125,7 +121,7 @@
                 <div class="w-20 h-20 bg-ink-700 rounded-full flex items-center justify-center mx-auto mb-6">
                     <svg class="w-10 h-10 text-ink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                 </div>
-                <h2 class="font-display text-2xl font-800 text-white mb-2">Aún no tienes pedidos</h2>
+                <h2 class="font-display text-2xl font-800 text-ink-50 mb-2">Aún no tienes pedidos</h2>
                 <p class="text-ink-400 mb-8">¡Explora nuestra tienda y encuentra la tecnología que necesitas!</p>
                 <a href="productos.jsp" class="inline-block bg-volt text-ink-950 px-10 py-4 rounded-2xl font-display font-800 hover:bg-volt-dark transition-all">VER CATÁLOGO</a>
             </div>

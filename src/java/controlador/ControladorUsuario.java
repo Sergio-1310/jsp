@@ -11,8 +11,8 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-@WebServlet("/Validar")
-public class Validar extends HttpServlet {
+@WebServlet("/ControladorUsuario")
+public class ControladorUsuario extends HttpServlet {
 
     UsuarioDAO dao = new UsuarioDAO();
 

@@ -45,7 +45,8 @@ public class CarritoDAO {
                 psUpd.setString(1, rs.getString("id"));
                 psUpd.executeUpdate();
             } else {
-                String sqlIns = "INSERT INTO carrito_detalle (id, id_carrito, id_producto, cantidad) VALUES (?, ?, ?, 1)";
+                // Aseguramos que el producto se agregue como seleccionado por defecto
+                String sqlIns = "INSERT INTO carrito_detalle (id, id_carrito, id_producto, cantidad, seleccionado) VALUES (?, ?, ?, 1, true)";
                 PreparedStatement psIns = con.prepareStatement(sqlIns);
                 psIns.setString(1, UUID.randomUUID().toString().substring(0, 8).toUpperCase());
                 psIns.setString(2, idCarrito);
@@ -161,7 +162,8 @@ public class CarritoDAO {
                 }
             }
 
-            if (seleccionados.isEmpty()) return null;
+            if (seleccionados.isEmpty())
+                return null;
 
             // 2. Generar IDs y crear Pedido
             idPedido = generarId(con, "pedidos", "PED", 3);
@@ -175,7 +177,7 @@ public class CarritoDAO {
             // 3. Crear Detalles y actualizar stock
             String sqlDet = "INSERT INTO pedidos_detalle (id, id_pedido, id_producto, cantidad, precio) VALUES (?, ?, ?, ?, ?)";
             String sqlStock = "UPDATE productos SET stock = stock - ? WHERE id = ?";
-            
+
             // Obtenemos el punto de partida para los detalles
             String ultimoPD = generarId(con, "pedidos_detalle", "PD", 2);
             int numPD = Integer.parseInt(ultimoPD.substring(2));
@@ -211,13 +213,14 @@ public class CarritoDAO {
             // 5. Registrar Envío
             String idEnvio = generarId(con, "envios", "ENV", 3);
             // Si el primer envío debe ser ENV000 como pediste, ajustamos la lógica inicial
-            if(idEnvio.equals("ENV001")) {
+            if (idEnvio.equals("ENV001")) {
                 String sqlCheckEnv = "SELECT COUNT(*) FROM envios";
-                try(PreparedStatement psC = con.prepareStatement(sqlCheckEnv); ResultSet rsC = psC.executeQuery()){
-                    if(rsC.next() && rsC.getInt(1) == 0) idEnvio = "ENV000";
+                try (PreparedStatement psC = con.prepareStatement(sqlCheckEnv); ResultSet rsC = psC.executeQuery()) {
+                    if (rsC.next() && rsC.getInt(1) == 0)
+                        idEnvio = "ENV000";
                 }
             }
-            
+
             String sqlEnv = "INSERT INTO envios (id, id_pedido, id_direccion, estado) VALUES (?, ?, ?, 'PREPARACION')";
             try (PreparedStatement ps = con.prepareStatement(sqlEnv)) {
                 ps.setString(1, idEnvio);

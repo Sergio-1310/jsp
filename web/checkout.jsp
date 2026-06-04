@@ -29,15 +29,11 @@
 <head>
     <meta charset="UTF-8">
     <title>TechStore - Finalizar Compra</title>
+    <!-- Estilos y Scripts Core -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/tailwind-config.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Mulish:wght@400;600&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = { theme: { extend: { colors: { 
-            ink: { 950:'#080810', 900:'#0f0f1a', 800:'#161625', 700:'#1e1e30', 600:'#28283e', 500:'#3a3a54', 400:'#5a5a7a', 300:'#8888aa', 100:'#d8d8ee' },
-            volt: { DEFAULT:'#c8ff00', dark:'#a0cc00' }
-        }, fontFamily: { display:['Syne'], body:['Mulish'] } } } }
-    </script>
-    <style>body { background: #080810; color: #d8d8ee; font-family: 'Mulish'; }</style>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="bg-ink-950 text-ink-100 min-h-screen pb-20">
     <%@ include file="navbar.jsp" %>
@@ -126,10 +122,11 @@
                         </div>
                     </div>
 
-                    <form action="ControladorCarrito" method="POST" onsubmit="return validateForm()">
+                    <form id="checkoutForm" action="ControladorCarrito" method="POST">
+                        <input type="hidden" name="accion" value="finalizarCompra">
                         <input type="hidden" name="idDireccionFinal" id="idDireccionFinal">
                         <input type="hidden" name="idMetodoPagoFinal" id="idMetodoPagoFinal">
-                        <button name="accion" value="finalizarCompra" class="w-full py-4 bg-volt text-ink-950 rounded-2xl font-display font-800 text-lg hover:bg-volt-dark transition-all transform hover:scale-[1.02]">
+                        <button type="submit" class="w-full py-4 bg-volt text-ink-950 rounded-2xl font-display font-800 text-lg hover:bg-volt-dark transition-all transform hover:scale-[1.02]">
                             CONFIRMAR Y PAGAR
                         </button>
                     </form>
@@ -142,18 +139,6 @@
         </div>
     </div>
 
-    <script>
-        function validateForm() {
-            const dir = document.querySelector('input[name="idDireccion"]:checked');
-            const pay = document.querySelector('input[name="idMetodoPago"]:checked');
-            
-            if(!dir) { alert("Por favor, selecciona una dirección"); return false; }
-            if(!pay) { alert("Por favor, selecciona un método de pago"); return false; }
-            
-            document.getElementById('idDireccionFinal').value = dir.value;
-            document.getElementById('idMetodoPagoFinal').value = pay.value;
-            return true;
-        }
-    </script>
+    <script src="js/checkout.js" defer></script>
 </body>
 </html>
