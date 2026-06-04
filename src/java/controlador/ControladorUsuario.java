@@ -1,9 +1,13 @@
 package controlador;
 
+import java.util.List;
+import modelo.CarritoDAO;
+import modelo.CarritoItem;
 import modelo.Usuario;
 import modelo.UsuarioDAO;
 
 import java.io.IOException;
+import javax.servlet.http.HttpSession;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -11,8 +15,8 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-@WebServlet("/Validar")
-public class Validar extends HttpServlet {
+@WebServlet("/auth")
+public class ControladorUsuario extends HttpServlet {
 
     UsuarioDAO dao = new UsuarioDAO();
 
@@ -31,9 +35,24 @@ public class Validar extends HttpServlet {
 
             if (u != null && u.getEmail() != null) {
 
-                request.getSession().setAttribute("usuario", u);
+                HttpSession session = request.getSession();
 
-                response.sendRedirect("productos.jsp");
+                // MIGRACIÓN: Si el invitado tenía productos en el carrito, los pasamos a su
+                // cuenta
+                List<CarritoItem> guestCart = (List<CarritoItem>) session.getAttribute("guestCart");
+                if (guestCart != null && !guestCart.isEmpty()) {
+                    CarritoDAO cDao = new CarritoDAO();
+                    String idCar = cDao.obtenerOCrearCarrito(u.getId());
+                    for (CarritoItem item : guestCart) {
+                        cDao.agregarProducto(idCar, item.getIdProducto(), item.getCantidad());
+                    }
+                    // Limpiamos el carrito de invitado de la sesión para evitar duplicados
+                    session.removeAttribute("guestCart");
+                }
+
+                session.setAttribute("usuario", u);
+
+                response.sendRedirect("productos");
 
             } else {
 
@@ -68,7 +87,7 @@ public class Validar extends HttpServlet {
             // Destruye la sesión actual del usuario
             request.getSession().invalidate();
             // Redirige al catálogo para verlo como invitado
-            response.sendRedirect("productos.jsp");
+            response.sendRedirect("productos");
         }
     }
 
