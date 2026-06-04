@@ -182,6 +182,25 @@ public class ProductoDAO {
         return "Categoría";
     }
 
+    public String obtenerNombreProveedor(String idProducto) {
+        String sql = "SELECT pr.nombre FROM proveedores pr " +
+                "INNER JOIN ingresos i ON i.id_proveedor = pr.id " +
+                "INNER JOIN ingresos_productos ip ON ip.id_ingreso = i.id " +
+                "WHERE ip.id_producto = ? ORDER BY i.fecha DESC LIMIT 1";
+        try (Connection con = cn.conectar();
+                PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, idProducto);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("nombre");
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
     public Producto buscarPorId(String id) {
         String sql = "SELECT p.*, cat.nombre as categoria_nombre, (SELECT imagen FROM producto_imagenes WHERE TRIM(id_producto) = TRIM(p.id) LIMIT 1) as imagen FROM productos p "
                 +

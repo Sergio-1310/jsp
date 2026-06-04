@@ -26,6 +26,7 @@ public class ControladorProducto extends HttpServlet {
         if (id != null && !id.isEmpty()) {
             // Lógica para ver detalle de producto
             request.setAttribute("p", dao.buscarPorId(id));
+            request.setAttribute("nombreProveedor", dao.obtenerNombreProveedor(id));
             request.setAttribute("comentarios", new ComentarioDAO().listarPorProducto(id));
             request.getRequestDispatcher("detalleProducto.jsp").forward(request, response);
             return;

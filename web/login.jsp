@@ -13,7 +13,8 @@
         <link rel="stylesheet" href="css/style.css">
         <script src="js/theme.js"></script>
     </head>
-    <body class="min-h-screen flex items-center justify-center px-4 bg-ink-950">
+    <body class="min-h-screen flex items-center justify-center px-4 bg-ink-950" data-auth-tab="${sessionScope.authTab}">
+        <c:remove var="authTab" scope="session"/>
         <div class="w-full max-w-md bg-ink-800 border border-ink-600 rounded-2xl p-8">
             <h1 class="font-display text-3xl font-800 text-volt tracking-widest text-center mb-1">TECHSTORE</h1>
             <p class="text-center text-ink-300 text-sm mb-6">S.A.C. — Productos Electrónicos</p>
@@ -41,15 +42,22 @@
 
             <!-- REGISTER TAB -->
             <div id="tab-register" class="hidden">
+                <c:if test="${not empty sessionScope.regError}">
+                <div class="mb-4 text-sm font-semibold text-red-400 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-red-400"></span>
+                    ${sessionScope.regError}
+                </div>
+                <c:remove var="regError" scope="session"/>
+                </c:if>
                 <form action="auth" method="POST">
                     <div class="grid grid-cols-2 gap-3 mb-4">
                         <div>
                             <label class="block text-xs font-semibold text-ink-300 uppercase tracking-wider mb-2">Nombre</label>
-                            <input name="regNombre" type="text" placeholder="Juan" required class="w-full bg-ink-700 border border-ink-500 rounded-lg px-3 py-2.5 text-ink-50 text-sm placeholder-ink-400">
+                            <input name="regNombre" type="text" placeholder="Juan" required pattern="[A-Za-zÁÉÍÓÚáéíóúÑñüÜ\s]+" oninvalid="this.setCustomValidity('El nombre solo puede contener letras, sin números ni símbolos')" oninput="this.setCustomValidity('')" class="w-full bg-ink-700 border border-ink-500 rounded-lg px-3 py-2.5 text-ink-50 text-sm placeholder-ink-400">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-ink-300 uppercase tracking-wider mb-2">Apellido</label>
-                            <input name="regApellido" type="text" placeholder="Pérez" required class="w-full bg-ink-700 border border-ink-500 rounded-lg px-3 py-2.5 text-ink-50 text-sm placeholder-ink-400">
+                            <input name="regApellido" type="text" placeholder="Pérez" required pattern="[A-Za-zÁÉÍÓÚáéíóúÑñüÜ\s]+" oninvalid="this.setCustomValidity('El apellido solo puede contener letras, sin números ni símbolos')" oninput="this.setCustomValidity('')" class="w-full bg-ink-700 border border-ink-500 rounded-lg px-3 py-2.5 text-ink-50 text-sm placeholder-ink-400">
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-3 mb-4">
@@ -64,11 +72,11 @@
                     </div>
                     <div class="mb-4">
                         <label class="block text-xs font-semibold text-ink-300 uppercase tracking-wider mb-2">Correo electrónico</label>
-                        <input name="regEmail" type="email" placeholder="tu@correo.com" required class="w-full bg-ink-700 border border-ink-500 rounded-lg px-4 py-2.5 text-ink-50 text-sm placeholder-ink-400">
+                        <input name="regEmail" type="email" placeholder="tu@gmail.com" required pattern="[a-zA-Z0-9._%+-]+@gmail\.com" oninvalid="this.setCustomValidity('El correo debe terminar en @gmail.com')" oninput="this.setCustomValidity('')" class="w-full bg-ink-700 border border-ink-500 rounded-lg px-4 py-2.5 text-ink-50 text-sm placeholder-ink-400">
                     </div>
                     <div class="mb-5">
                         <label class="block text-xs font-semibold text-ink-300 uppercase tracking-wider mb-2">Contraseña</label>
-                        <input name="regPass" type="password" placeholder="Mínimo 6 caracteres" required class="w-full bg-ink-700 border border-ink-500 rounded-lg px-4 py-2.5 text-ink-50 text-sm placeholder-ink-400">
+                        <input name="regPass" type="password" placeholder="Mín. 8 caracteres, 1 mayúscula, 1 número y 1 símbolo" required minlength="8" pattern="^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$" oninvalid="this.setCustomValidity('La contraseña debe tener al menos 8 caracteres, una mayúscula, un número y un símbolo')" oninput="this.setCustomValidity('')" class="w-full bg-ink-700 border border-ink-500 rounded-lg px-4 py-2.5 text-ink-50 text-sm placeholder-ink-400">
                     </div>
                     <button type="submit" name="accion" value="Registrar" class="w-full bg-volt text-ink-950 font-display font-700 tracking-wide py-2.5 rounded-lg hover:bg-volt-dark transition-colors uppercase">Crear cuenta</button>
                 </form>

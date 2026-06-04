@@ -76,10 +76,21 @@ public class ControladorUsuario extends HttpServlet {
             u.setEmail(email);
             u.setContrasena(pass);
 
-            // Validación estricta: DNI (8 dígitos) y Celular Peruano (9 dígitos, inicia con
-            // 9)
-            if (dni != null && telefono != null && dni.matches("\\d{8}") && telefono.matches("9\\d{8}")) {
+            boolean datosValidos = nombre != null && apellido != null && dni != null
+                    && telefono != null && email != null && pass != null
+                    && nombre.matches("[A-Za-zÁÉÍÓÚáéíóúÑñüÜ\\s]+")
+                    && apellido.matches("[A-Za-zÁÉÍÓÚáéíóúÑñüÜ\\s]+")
+                    && dni.matches("\\d{8}")
+                    && telefono.matches("9\\d{8}")
+                    && email.matches("(?i)[a-z0-9._%+-]+@gmail\\.com")
+                    && pass.matches("^(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}$");
+
+            if (datosValidos) {
                 dao.registrar(u);
+            } else {
+                request.getSession().setAttribute("regError",
+                        "Revisa los datos del formulario. No se pudo crear la cuenta.");
+                request.getSession().setAttribute("authTab", "register");
             }
 
             response.sendRedirect("login.jsp");

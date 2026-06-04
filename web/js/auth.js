@@ -1,3 +1,9 @@
+document.addEventListener('DOMContentLoaded', () => {
+    if (document.body.dataset.authTab === 'register') {
+        switchAuthTab('register');
+    }
+});
+
 function switchAuthTab(tab) {
     document.getElementById('tab-login').classList.toggle('hidden', tab !== 'login');
     document.getElementById('tab-register').classList.toggle('hidden', tab !== 'register');

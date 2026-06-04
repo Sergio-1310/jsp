@@ -31,8 +31,15 @@
             <div class="flex flex-col justify-center">
                 <span class="text-xs font-900 text-volt uppercase tracking-[0.2em] mb-2">${not empty p.categoria ? p.categoria.nombre : "Sin Categoría"}</span>
                 <h1 class="font-display text-4xl font-800 text-ink-100 mb-4">${p.nombre}</h1>
-                <p class="text-ink-300 leading-relaxed mb-8">${p.descripcion}</p>
-                
+                <p class="text-ink-300 leading-relaxed mb-6">${p.descripcion}</p>
+
+                <c:if test="${not empty nombreProveedor}">
+                <div class="flex items-center gap-3 p-4 bg-ink-800 border border-ink-600 rounded-2xl mb-8">
+                    <span class="text-[10px] text-ink-500 font-900 uppercase tracking-widest shrink-0">Proveedor</span>
+                    <span class="text-sm font-semibold text-ink-100">${nombreProveedor}</span>
+                </div>
+                </c:if>
+
                 <div class="font-display text-5xl font-800 text-volt mb-8">S/ ${p.precio}</div>
 
                 <div class="flex items-center gap-6 p-6 bg-ink-800 border border-ink-600 rounded-2xl">
