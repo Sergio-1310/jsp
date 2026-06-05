@@ -4,6 +4,8 @@ import conexion.Conexion;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
 
 public class UsuarioDAO {
 
@@ -160,5 +162,88 @@ public class UsuarioDAO {
             e.printStackTrace();
         }
         return false;
+    }
+
+    public boolean registrarAdmin(Usuario u) {
+        String sql = "INSERT INTO usuarios (id, email, contrasena, rol, nombre, apellido, dni, telefono) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        try (Connection con = cn.conectar(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, u.getId());
+            ps.setString(2, u.getEmail());
+            ps.setString(3, u.getContrasena());
+            ps.setString(4, u.getRol());
+            ps.setString(5, u.getNombre());
+            ps.setString(6, u.getApellido());
+            ps.setString(7, u.getDni());
+            ps.setString(8, u.getTelefono());
+            return ps.executeUpdate() > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean actualizarAdmin(Usuario u) {
+        String sql = "UPDATE usuarios SET email=?, rol=?, nombre=?, apellido=?, dni=?, telefono=? WHERE id=?";
+        try (Connection con = cn.conectar(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, u.getEmail());
+            ps.setString(2, u.getRol());
+            ps.setString(3, u.getNombre());
+            ps.setString(4, u.getApellido());
+            ps.setString(5, u.getDni());
+            ps.setString(6, u.getTelefono());
+            ps.setString(7, u.getId());
+            return ps.executeUpdate() > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean eliminar(String id) {
+        String sql = "DELETE FROM usuarios WHERE id=?";
+        try (Connection con = cn.conectar(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, id);
+            return ps.executeUpdate() > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public List<Usuario> listar() {
+        List<Usuario> lista = new ArrayList<>();
+        String sql = "SELECT * FROM usuarios";
+        try (Connection con = cn.conectar();
+                PreparedStatement ps = con.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Usuario u = new Usuario();
+                u.setId(rs.getString("id"));
+                u.setEmail(rs.getString("email"));
+                u.setRol(rs.getString("rol"));
+                u.setNombre(rs.getString("nombre"));
+                u.setApellido(rs.getString("apellido"));
+                u.setDni(rs.getString("dni"));
+                u.setTelefono(rs.getString("telefono"));
+                lista.add(u);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return lista;
+    }
+
+    public int contarTotal() {
+        String sql = "SELECT COUNT(*) FROM usuarios";
+        try (Connection con = cn.conectar();
+                PreparedStatement ps = con.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 0;
     }
 }

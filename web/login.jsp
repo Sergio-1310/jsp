@@ -6,6 +6,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>TechStore - Iniciar Sesión</title>
+        <%@ include file="logo.jsp" %>
         <!-- Estilos y Scripts Core -->
         <script src="https://cdn.tailwindcss.com"></script>
         <script src="js/tailwind-config.js"></script>

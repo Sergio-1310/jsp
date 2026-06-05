@@ -7,6 +7,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Mi Perfil - TechStore</title>
+    <%@ include file="logo.jsp" %>
 
     <!-- Estilos y Scripts Core -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -15,7 +16,7 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body class="bg-ink-950 min-h-screen pb-20">
+<body class="min-h-screen bg-ink-950 text-ink-50 flex flex-col">
 
     <%@ include file="navbar.jsp" %>
 
@@ -225,5 +226,6 @@
     </div>
 
     <script src="js/perfil.js" defer></script>
+    <%@ include file="footer.jsp" %>
 </body>
 </html>

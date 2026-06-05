@@ -3,6 +3,7 @@ package modelo;
 public class Categoria {
     private String id;
     private String nombre;
+    private int totalProductos;
 
     public Categoria() {
     }
@@ -26,5 +27,13 @@ public class Categoria {
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
+    }
+
+    public int getTotalProductos() {
+        return totalProductos;
+    }
+
+    public void setTotalProductos(int totalProductos) {
+        this.totalProductos = totalProductos;
     }
 }

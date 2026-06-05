@@ -52,7 +52,11 @@ public class ControladorUsuario extends HttpServlet {
 
                 session.setAttribute("usuario", u);
 
-                response.sendRedirect("productos");
+                if ("ADMIN".equalsIgnoreCase(u.getRol())) {
+                    response.sendRedirect("admin?accion=dashboard");
+                } else {
+                    response.sendRedirect("productos");
+                }
 
             } else {
 
