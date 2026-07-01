@@ -1,17 +1,21 @@
 package modelo;
 
-import java.sql.Timestamp;
+import java.util.Date;
 
 public class Comentario {
+
     private String id;
-    private String usuarioNombre;
-    private String usuarioApellido;
+    private String idProducto;
+    private String idUsuario;
+    private String idPedidoDetalle; // Nuevo campo
     private String asunto;
     private String descripcion;
-    private Timestamp fecha;
-    private String imagen;
+    private Date fecha;
     private String estado;
-    private String producto_nombre;
+
+    // Objetos para datos relacionados
+    private Producto producto;
+    private Usuario usuario;
 
     public Comentario() {
     }
@@ -24,20 +28,28 @@ public class Comentario {
         this.id = id;
     }
 
-    public String getUsuarioNombre() {
-        return usuarioNombre;
+    public String getIdProducto() {
+        return idProducto;
     }
 
-    public void setUsuarioNombre(String usuarioNombre) {
-        this.usuarioNombre = usuarioNombre;
+    public void setIdProducto(String idProducto) {
+        this.idProducto = idProducto;
     }
 
-    public String getUsuarioApellido() {
-        return usuarioApellido;
+    public String getIdUsuario() {
+        return idUsuario;
     }
 
-    public void setUsuarioApellido(String usuarioApellido) {
-        this.usuarioApellido = usuarioApellido;
+    public void setIdUsuario(String idUsuario) {
+        this.idUsuario = idUsuario;
+    }
+
+    public String getIdPedidoDetalle() {
+        return idPedidoDetalle;
+    }
+
+    public void setIdPedidoDetalle(String idPedidoDetalle) {
+        this.idPedidoDetalle = idPedidoDetalle;
     }
 
     public String getAsunto() {
@@ -56,20 +68,12 @@ public class Comentario {
         this.descripcion = descripcion;
     }
 
-    public Timestamp getFecha() {
+    public Date getFecha() {
         return fecha;
     }
 
-    public void setFecha(Timestamp fecha) {
+    public void setFecha(Date fecha) {
         this.fecha = fecha;
-    }
-
-    public String getImagen() {
-        return imagen;
-    }
-
-    public void setImagen(String imagen) {
-        this.imagen = imagen;
     }
 
     public String getEstado() {
@@ -80,11 +84,20 @@ public class Comentario {
         this.estado = estado;
     }
 
-    public String getProducto_nombre() {
-        return producto_nombre;
+    public Producto getProducto() {
+        return producto;
     }
 
-    public void setProducto_nombre(String producto_nombre) {
-        this.producto_nombre = producto_nombre;
+    public void setProducto(Producto producto) {
+        this.producto = producto;
     }
+
+    public Usuario getUsuario() {
+        return usuario;
+    }
+
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
+    }
+
 }

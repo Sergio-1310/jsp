@@ -4,6 +4,7 @@
 <%@taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <script src="js/theme.js"></script>
+<link rel="icon" href="img/logo.jpg" type="image/png">
 
 <nav class="sticky top-0 z-50 bg-ink-900/90 backdrop-blur-md border-b border-ink-700 px-6 flex items-center h-16 w-full">
     <!-- Lado Izquierdo (Logo) -->

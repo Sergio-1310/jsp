@@ -52,7 +52,11 @@ public class ControladorUsuario extends HttpServlet {
 
                 session.setAttribute("usuario", u);
 
-                response.sendRedirect("productos");
+                if ("ADMIN".equalsIgnoreCase(u.getRol()) || "EMPLEADO".equalsIgnoreCase(u.getRol())) {
+                    response.sendRedirect("admin?accion=dashboard");
+                } else {
+                    response.sendRedirect("productos");
+                }
 
             } else {
 
@@ -86,7 +90,7 @@ public class ControladorUsuario extends HttpServlet {
                     && pass.matches("^(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}$");
 
             if (datosValidos) {
-                dao.registrar(u);
+                dao.insertar(u);
             } else {
                 request.getSession().setAttribute("regError",
                         "Revisa los datos del formulario. No se pudo crear la cuenta.");

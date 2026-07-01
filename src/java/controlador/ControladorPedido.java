@@ -8,6 +8,8 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 import conexion.Conexion;
 import modelo.Usuario;
+import modelo.Comentario;
+import modelo.ComentarioDAO;
 
 @WebServlet("/pedidos")
 public class ControladorPedido extends HttpServlet {
@@ -64,7 +66,7 @@ public class ControladorPedido extends HttpServlet {
                 p.put("referencia", rs.getString("referencia"));
 
                 List<Map<String, Object>> detalles = new ArrayList<>();
-                String sqlDet = "SELECT pd.cantidad, pd.precio, pr.nombre FROM pedidos_detalle pd JOIN productos pr ON pd.id_producto = pr.id WHERE pd.id_pedido = ?";
+                String sqlDet = "SELECT pd.cantidad, pd.precio, pd.id_producto, pr.nombre FROM pedidos_detalle pd JOIN productos pr ON pd.id_producto = pr.id WHERE pd.id_pedido = ?";
                 try (PreparedStatement psD = cn.prepareStatement(sqlDet)) {
                     psD.setString(1, idPed);
                     ResultSet rsD = psD.executeQuery();
@@ -73,6 +75,7 @@ public class ControladorPedido extends HttpServlet {
                         d.put("nombre", rsD.getString("nombre"));
                         d.put("cantidad", rsD.getInt("cantidad"));
                         d.put("precio", rsD.getDouble("precio"));
+                        d.put("idProducto", rsD.getString("id_producto"));
                         detalles.add(d);
                     }
                 }
@@ -141,36 +144,11 @@ public class ControladorPedido extends HttpServlet {
 
     private void verMisResenas(HttpServletRequest request, HttpServletResponse response, Usuario u)
             throws ServletException, IOException {
-        Conexion con = new Conexion();
-        List<Map<String, Object>> resenasList = new ArrayList<>();
+        ComentarioDAO comentarioDAO = new ComentarioDAO();
+        java.util.List<modelo.ProductoResenas> productosConResenas = comentarioDAO.listarAgrupadoPorUsuario(u.getId());
 
-        try (Connection cn = con.conectar()) {
-            String sql = "SELECT c.*, p.nombre as producto_nombre " +
-                    "FROM comentarios c " +
-                    "JOIN pedidos_detalle pd ON c.id_pedido_detalle = pd.id " +
-                    "JOIN productos p ON pd.id_producto = p.id " +
-                    "WHERE c.id_usuario = ? " +
-                    "ORDER BY c.fecha DESC";
-
-            PreparedStatement ps = cn.prepareStatement(sql);
-            ps.setString(1, u.getId());
-            ResultSet rs = ps.executeQuery();
-
-            while (rs.next()) {
-                Map<String, Object> r = new HashMap<>();
-                r.put("producto_nombre", rs.getString("producto_nombre"));
-                r.put("fecha", rs.getTimestamp("fecha"));
-                r.put("asunto", rs.getString("asunto"));
-                r.put("descripcion", rs.getString("descripcion"));
-                r.put("estado", rs.getString("estado"));
-                resenasList.add(r);
-            }
-            request.setAttribute("resenas", resenasList);
-            request.getRequestDispatcher("resenas.jsp").forward(request, response);
-        } catch (Exception e) {
-            e.printStackTrace();
-            response.sendRedirect("productos");
-        }
+        request.setAttribute("productosConResenas", productosConResenas);
+        request.getRequestDispatcher("resenas.jsp").forward(request, response);
     }
 
     @Override

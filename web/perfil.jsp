@@ -7,6 +7,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Mi Perfil - TechStore</title>
+    <%@ include file="logo.jsp" %>
 
     <!-- Estilos y Scripts Core -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -15,7 +16,7 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body class="bg-ink-950 min-h-screen pb-20">
+<body class="min-h-screen bg-ink-950 text-ink-50 flex flex-col">
 
     <%@ include file="navbar.jsp" %>
 
@@ -79,22 +80,26 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div>
                                 <span class="text-[10px] text-ink-400 font-900 uppercase tracking-widest block mb-2">Nombre</span>
-                                <input type="text" name="nombre" placeholder="Tu nombre" value="${uPerfil.nombre}"
+                                <input type="text" name="nombre" placeholder="Tu nombre" value="${uPerfil.nombre}" required pattern="[A-Za-zÁÉÍÓÚáéíóúÑñüÜ\s]+"
+                                       oninvalid="this.setCustomValidity('El nombre solo puede contener letras.')" oninput="this.setCustomValidity('')"
                                        class="w-full bg-ink-700 border border-ink-600 rounded-xl p-3.5 text-ink-50 placeholder-ink-500 focus:outline-none focus:border-volt/50 transition-colors">
                             </div>
                             <div>
                                 <span class="text-[10px] text-ink-400 font-900 uppercase tracking-widest block mb-2">Apellido</span>
-                                <input type="text" name="apellido" placeholder="Tu apellido" value="${uPerfil.apellido}"
+                                <input type="text" name="apellido" placeholder="Tu apellido" value="${uPerfil.apellido}" required pattern="[A-Za-zÁÉÍÓÚáéíóúÑñüÜ\s]+"
+                                       oninvalid="this.setCustomValidity('El apellido solo puede contener letras.')" oninput="this.setCustomValidity('')"
                                        class="w-full bg-ink-700 border border-ink-600 rounded-xl p-3.5 text-ink-50 placeholder-ink-500 focus:outline-none focus:border-volt/50 transition-colors">
                             </div>
                             <div>
                                 <span class="text-[10px] text-ink-400 font-900 uppercase tracking-widest block mb-2">DNI (Documento de Identidad)</span>
-                                <input type="text" name="dni" placeholder="Número de DNI" value="${uPerfil.dni}"
+                                <input type="text" name="dni" placeholder="Número de DNI" value="${uPerfil.dni}" required maxlength="8" minlength="8" pattern="\d{8}"
+                                       oninvalid="this.setCustomValidity('El DNI debe tener 8 dígitos.')" oninput="this.setCustomValidity('')"
                                        class="w-full bg-ink-700 border border-ink-600 rounded-xl p-3.5 text-ink-50 placeholder-ink-500 focus:outline-none focus:border-volt/50 transition-colors">
                             </div>
                             <div>
                                 <span class="text-[10px] text-ink-400 font-900 uppercase tracking-widest block mb-2">Teléfono móvil</span>
-                                <input type="text" name="telefono" placeholder="Número de teléfono" value="${uPerfil.telefono}"
+                                <input type="text" name="telefono" placeholder="Número de teléfono" value="${uPerfil.telefono}" required maxlength="9" minlength="9" pattern="9\d{8}"
+                                       oninvalid="this.setCustomValidity('Debe ser un celular válido (9 dígitos, empieza con 9).')" oninput="this.setCustomValidity('')"
                                        class="w-full bg-ink-700 border border-ink-600 rounded-xl p-3.5 text-ink-50 placeholder-ink-500 focus:outline-none focus:border-volt/50 transition-colors">
                             </div>
                         </div>
@@ -122,12 +127,13 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div>
                                 <span class="text-[10px] text-ink-400 font-900 uppercase tracking-widest block mb-2">Contraseña Actual</span>
-                                <input type="password" name="actual" placeholder="••••••••"
+                                <input type="password" name="actual" placeholder="••••••••" required
                                        class="w-full bg-ink-700 border border-ink-600 rounded-xl p-3.5 text-ink-50 placeholder-ink-500 focus:outline-none focus:border-volt/50 transition-colors">
                             </div>
                             <div>
                                 <span class="text-[10px] text-ink-400 font-900 uppercase tracking-widest block mb-2">Nueva Contraseña</span>
-                                <input type="password" name="nueva" placeholder="Mínimo 6 caracteres"
+                                <input type="password" name="nueva" placeholder="Mín. 8 caracteres, 1 mayúscula, 1 número y 1 símbolo" required minlength="8" pattern="^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$"
+                                       oninvalid="this.setCustomValidity('La contraseña debe tener al menos 8 caracteres, una mayúscula, un número y un símbolo')" oninput="this.setCustomValidity('')"
                                        class="w-full bg-ink-700 border border-ink-600 rounded-xl p-3.5 text-ink-50 placeholder-ink-500 focus:outline-none focus:border-volt/50 transition-colors">
                             </div>
                         </div>
@@ -224,6 +230,48 @@
         </div>
     </div>
 
+    <!-- Sistema de Notificaciones -->
+    <c:if test="${not empty param.res}">
+        <c:set var="isOk" value="${param.res == 'datos_ok' || param.res == 'pass_ok'}" />
+        <div id="toast-notif" class="fixed bottom-10 right-10 flex items-center gap-4 p-5 rounded-[1.5rem] shadow-2xl border toast-anim z-50 
+            ${isOk ? 'bg-volt text-ink-950 border-volt/40' : 'bg-red-500 text-white border-red-400 shadow-red-900/20'}">
+            <div class="w-10 h-10 rounded-full ${isOk ? 'bg-black/10' : 'bg-white/20'} flex items-center justify-center">
+                <i class="fas ${isOk ? 'fa-check' : 'fa-triangle-exclamation'}"></i>
+            </div>
+            <div>
+                <p class="font-display font-900 text-xs tracking-[0.2em] uppercase">
+                    ${isOk ? '¡Operación Exitosa!' : '¡Error Detectado!'}
+                </p>
+                <p class="text-[11px] font-bold opacity-90 leading-tight">
+                    <c:choose>
+                        <c:when test="${param.res == 'datos_ok'}">Tus datos personales se han actualizado correctamente.</c:when>
+                        <c:when test="${param.res == 'pass_ok'}">Tu contraseña se ha cambiado con éxito.</c:when>
+                        <c:when test="${param.res == 'pass_error'}">La contraseña actual que ingresaste es incorrecta.</c:when>
+                        <c:otherwise>Hubo un fallo al procesar la solicitud.</c:otherwise>
+                    </c:choose>
+                </p>
+            </div>
+        </div>
+    </c:if>
+
+    <script>
+        // Animación de salida para el toast
+        const toast = document.getElementById('toast-notif');
+        if (toast) {
+            setTimeout(() => {
+                toast.style.transition = 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100px)';
+                setTimeout(() => {
+                    toast.remove();
+                    // Limpiamos la URL para que el toast no reaparezca si se recarga la página
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                }, 600);
+            }, 5000);
+        }
+    </script>
+
     <script src="js/perfil.js" defer></script>
+    <%@ include file="footer.jsp" %>
 </body>
 </html>

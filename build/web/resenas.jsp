@@ -7,13 +7,15 @@
 <head>
     <meta charset="UTF-8">
     <title>Mis Reseñas - TechStore</title>
+    <%@ include file="logo.jsp" %>
     <!-- Estilos y Scripts Core -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="js/tailwind-config.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Mulish:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="bg-ink-950 min-h-screen pb-20">
+<body class="min-h-screen bg-ink-950 text-ink-50 flex flex-col">
     <%@ include file="navbar.jsp" %>
 
     <div class="max-w-4xl mx-auto py-12 px-6">
@@ -24,51 +26,58 @@
 
         <div class="grid grid-cols-1 gap-6">
             <c:choose>
-                <c:when test="${not empty resenas}">
-                <c:forEach var="r" items="${resenas}">
-            <div class="bg-ink-800 border border-ink-700 rounded-[2rem] p-6 md:p-8 shadow-xl transition-all hover:border-volt/30 flex flex-col sm:flex-row gap-6">
-                <!-- Imagen/Placeholder del Producto -->
-                <div class="w-20 h-20 sm:w-24 sm:h-24 bg-ink-700 border border-ink-700 rounded-2xl flex items-center justify-center overflow-hidden flex-shrink-0">
-                    <c:choose>
-                        <c:when test="${not empty r.imagen && r.imagen ne 'null'}">
-                            <img src="${pageContext.request.contextPath}/img/${r.imagen}" alt="${r.producto_nombre}" class="w-full h-full object-cover">
-                        </c:when>
-                        <c:otherwise>
-                            <span class="font-display text-4xl font-800 text-ink-500 select-none">
-                                ${fn:substring(r.producto_nombre, 0, 1)}
-                            </span>
-                        </c:otherwise>
-                    </c:choose>
+                <c:when test="${not empty productosConResenas}">
+                <c:forEach var="pr" items="${productosConResenas}">
+            <div class="bg-ink-800 border border-ink-700 rounded-[2rem] p-6 md:p-8 shadow-xl transition-all hover:border-volt/30">
+                <!-- Cabecera: el producto -->
+                <div class="flex flex-col sm:flex-row gap-6 pb-6 border-b border-ink-700/70 mb-6">
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 bg-ink-700 border border-ink-700 rounded-2xl flex items-center justify-center overflow-hidden flex-shrink-0">
+                        <c:choose>
+                            <c:when test="${not empty pr.producto.imagen && pr.producto.imagen ne 'null'}">
+                                <img src="img/${pr.producto.imagen}" alt="${pr.producto.nombre}" class="w-full h-full object-cover">
+                            </c:when>
+                            <c:otherwise>
+                                <span class="font-display text-4xl font-800 text-ink-500 select-none">
+                                    ${fn:substring(pr.producto.nombre, 0, 1)}
+                                </span>
+                            </c:otherwise>
+                        </c:choose>
+                    </div>
+                    <div class="flex-1 flex flex-col justify-center">
+                        <span class="text-[10px] text-ink-500 font-900 uppercase tracking-widest block mb-1">Producto</span>
+                        <a href="productos?id=${pr.producto.id}" class="text-ink-50 font-bold text-lg hover:text-volt transition-colors" title="Ver producto">
+                            ${pr.producto.nombre}
+                        </a>
+                        <span class="text-ink-500 text-xs mt-1">
+                            ${fn:length(pr.resenas)} reseña<c:if test="${fn:length(pr.resenas) ne 1}">s</c:if> escrita<c:if test="${fn:length(pr.resenas) ne 1}">s</c:if>
+                        </span>
+                    </div>
                 </div>
 
-                <!-- Contenido de la Reseña -->
-                <div class="flex-1">
-                    <div class="flex flex-col md:flex-row justify-between gap-2 mb-4">
-                        <div class="flex-1">
-                            <span class="text-[10px] text-ink-500 font-900 uppercase tracking-widest block mb-1">Producto</span>
-                            <h3 class="text-ink-50 font-bold text-lg">${r.producto_nombre}</h3>
-                        </div>
-                        <div class="md:text-right">
-                            <span class="text-[10px] text-ink-500 font-900 uppercase tracking-widest block mb-1">Fecha</span>
-                            <p class="text-ink-300 text-xs"><fmt:formatDate value="${r.fecha}" pattern="dd/MM/yyyy HH:mm"/></p>
-                        </div>
-                    </div>
-
+                <!-- Todas las reseñas que escribí de este producto -->
+                <div class="space-y-4">
+                    <c:forEach var="r" items="${pr.resenas}">
                     <div class="bg-ink-900/50 rounded-2xl p-5 border border-ink-700/50">
-                        <div class="flex items-center gap-2 mb-3">
-                            <div class="w-2 h-2 rounded-full bg-volt"></div>
-                            <h4 class="text-volt font-display font-800 text-sm uppercase">${r.asunto}</h4>
+                        <div class="flex flex-col md:flex-row justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2">
+                                <div class="w-2 h-2 rounded-full bg-volt"></div>
+                                <h4 class="text-volt font-display font-800 text-sm uppercase">${r.asunto}</h4>
+                            </div>
+                            <p class="text-ink-300 text-xs"><fmt:formatDate value="${r.fecha}" pattern="dd/MM/yyyy HH:mm"/></p>
                         </div>
                         <p class="text-ink-100 text-sm leading-relaxed italic">
                             "${r.descripcion}"
                         </p>
+                        <div class="mt-4 flex justify-between items-center">
+                            <span class="px-3 py-1 bg-volt/5 border border-volt/10 text-volt/60 rounded-full text-[10px] font-bold uppercase tracking-widest">
+                                ${r.estado}
+                            </span>
+                            <a href="productos?id=${pr.producto.id}&editarComentario=${r.id}" class="text-xs text-ink-400 hover:text-volt font-bold transition-colors flex items-center gap-2">
+                                <i class="fas fa-edit"></i> Editar
+                            </a>
+                        </div>
                     </div>
-                    
-                    <div class="mt-4 flex justify-end">
-                        <span class="px-3 py-1 bg-volt/5 border border-volt/10 text-volt/60 rounded-full text-[10px] font-bold uppercase tracking-widest">
-                            ${r.estado}
-                        </span>
-                    </div>
+                    </c:forEach>
                 </div>
             </div>
                 </c:forEach>
@@ -86,5 +95,6 @@
             </c:choose>
         </div>
     </div>
+    <%@ include file="footer.jsp" %>
 </body>
 </html>

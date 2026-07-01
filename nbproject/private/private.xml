@@ -3,7 +3,19 @@
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
-            <file>file:/C:/Users/Claudia%20Medina/Desktop/jsp.02062026-1/jsp9-supa/jsp/web/index.html</file>
+            <file>file:/C:/Users/amaya/Downloads/confefinal.3/confefinal/jsp/src/java/modelo/Comentario.java</file>
+            <file>file:/C:/Users/amaya/Downloads/confefinal.3/confefinal/jsp/src/java/modelo/ComentarioDAO.java</file>
+            <file>file:/C:/Users/amaya/Downloads/confefinal.3/confefinal/jsp/src/java/controlador/ControladorAdmin.java</file>
+            <file>file:/C:/Users/amaya/Downloads/confefinal.3/confefinal/jsp/src/java/modelo/ProductoDAO.java</file>
+            <file>file:/C:/Users/amaya/Downloads/confefinal.3/confefinal/jsp/web/admin/comentarios.jsp</file>
+            <file>file:/C:/Users/amaya/Downloads/confefinal.3/confefinal/jsp/web/admin/sidebar.jsp</file>
+            <file>file:/C:/Users/amaya/Downloads/confefinal.3/confefinal/jsp/web/detalleProducto.jsp</file>
+            <file>file:/C:/Users/amaya/Downloads/confefinal.3/confefinal/jsp/src/java/controlador/ControladorProducto.java</file>
+            <file>file:/C:/Users/amaya/Downloads/confefinal.3/confefinal/jsp/src/java/controlador/ControladorResena.java</file>
+            <file>file:/C:/Users/amaya/Downloads/confefinal.3/confefinal/jsp/web/resenas.jsp</file>
+            <file>file:/C:/Users/amaya/Downloads/confefinal.3/confefinal/jsp/web/pedidos.jsp</file>
+            <file>file:/C:/Users/amaya/Downloads/confefinal.3/confefinal/jsp/src/java/controlador/ControladorPedido.java</file>
+            <file>file:/C:/Users/amaya/Downloads/confefinal.3/confefinal/jsp/src/java/modelo/ProductoResenas.java</file>
         </group>
     </open-files>
 </project-private>

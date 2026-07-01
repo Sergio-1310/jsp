@@ -8,13 +8,14 @@
 <head>
     <meta charset="UTF-8">
     <title>¡Gracias por tu compra! - TechStore</title>
+    <%@ include file="logo.jsp" %>
     <!-- Estilos y Scripts Core -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="js/tailwind-config.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Mulish:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="bg-ink-950 min-h-screen">
+<body class="min-h-screen bg-ink-950 text-ink-50 flex flex-col">
     <div class="no-print">
         <%@ include file="navbar.jsp" %>
     </div>
@@ -103,6 +104,7 @@
             </button>
         </div>
     </div>
+    <%@ include file="footer.jsp" %>
 </body>
 <script src="js/pedidoExito.js" defer></script>
 </html>
