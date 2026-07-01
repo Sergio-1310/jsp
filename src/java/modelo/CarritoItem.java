@@ -6,6 +6,7 @@ public class CarritoItem {
     private String nombre;
     private double precio;
     private int cantidad;
+    private String imagen;
     private boolean seleccionado = true; // Por defecto seleccionado
 
     public CarritoItem() {
@@ -49,6 +50,14 @@ public class CarritoItem {
 
     public void setCantidad(int cantidad) {
         this.cantidad = cantidad;
+    }
+
+    public String getImagen() {
+        return imagen;
+    }
+
+    public void setImagen(String imagen) {
+        this.imagen = imagen;
     }
 
     public boolean isSeleccionado() {

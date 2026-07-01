@@ -2,6 +2,7 @@ package modelo;
 
 public class Direccion {
     private String id;
+    private String idUsuario;
     private String direccion;
     private String referencia;
     private String ciudad;
@@ -13,6 +14,14 @@ public class Direccion {
 
     public void setId(String id) {
         this.id = id;
+    }
+
+    public String getIdUsuario() {
+        return idUsuario;
+    }
+
+    public void setIdUsuario(String idUsuario) {
+        this.idUsuario = idUsuario;
     }
 
     public String getDireccion() {

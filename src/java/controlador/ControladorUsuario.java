@@ -1,9 +1,13 @@
 package controlador;
 
+import java.util.List;
+import modelo.CarritoDAO;
+import modelo.CarritoItem;
 import modelo.Usuario;
 import modelo.UsuarioDAO;
 
 import java.io.IOException;
+import javax.servlet.http.HttpSession;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -11,8 +15,8 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-@WebServlet("/Validar")
-public class Validar extends HttpServlet {
+@WebServlet("/auth")
+public class ControladorUsuario extends HttpServlet {
 
     UsuarioDAO dao = new UsuarioDAO();
 
@@ -31,9 +35,28 @@ public class Validar extends HttpServlet {
 
             if (u != null && u.getEmail() != null) {
 
-                request.getSession().setAttribute("usuario", u);
+                HttpSession session = request.getSession();
 
-                response.sendRedirect("productos.jsp");
+                // MIGRACIÓN: Si el invitado tenía productos en el carrito, los pasamos a su
+                // cuenta
+                List<CarritoItem> guestCart = (List<CarritoItem>) session.getAttribute("guestCart");
+                if (guestCart != null && !guestCart.isEmpty()) {
+                    CarritoDAO cDao = new CarritoDAO();
+                    String idCar = cDao.obtenerOCrearCarrito(u.getId());
+                    for (CarritoItem item : guestCart) {
+                        cDao.agregarProducto(idCar, item.getIdProducto(), item.getCantidad());
+                    }
+                    // Limpiamos el carrito de invitado de la sesión para evitar duplicados
+                    session.removeAttribute("guestCart");
+                }
+
+                session.setAttribute("usuario", u);
+
+                if ("ADMIN".equalsIgnoreCase(u.getRol()) || "EMPLEADO".equalsIgnoreCase(u.getRol())) {
+                    response.sendRedirect("admin?accion=dashboard");
+                } else {
+                    response.sendRedirect("productos");
+                }
 
             } else {
 
@@ -57,10 +80,21 @@ public class Validar extends HttpServlet {
             u.setEmail(email);
             u.setContrasena(pass);
 
-            // Validación estricta: DNI (8 dígitos) y Celular Peruano (9 dígitos, inicia con
-            // 9)
-            if (dni != null && telefono != null && dni.matches("\\d{8}") && telefono.matches("9\\d{8}")) {
-                dao.registrar(u);
+            boolean datosValidos = nombre != null && apellido != null && dni != null
+                    && telefono != null && email != null && pass != null
+                    && nombre.matches("[A-Za-zÁÉÍÓÚáéíóúÑñüÜ\\s]+")
+                    && apellido.matches("[A-Za-zÁÉÍÓÚáéíóúÑñüÜ\\s]+")
+                    && dni.matches("\\d{8}")
+                    && telefono.matches("9\\d{8}")
+                    && email.matches("(?i)[a-z0-9._%+-]+@gmail\\.com")
+                    && pass.matches("^(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}$");
+
+            if (datosValidos) {
+                dao.insertar(u);
+            } else {
+                request.getSession().setAttribute("regError",
+                        "Revisa los datos del formulario. No se pudo crear la cuenta.");
+                request.getSession().setAttribute("authTab", "register");
             }
 
             response.sendRedirect("login.jsp");
@@ -68,7 +102,7 @@ public class Validar extends HttpServlet {
             // Destruye la sesión actual del usuario
             request.getSession().invalidate();
             // Redirige al catálogo para verlo como invitado
-            response.sendRedirect("productos.jsp");
+            response.sendRedirect("productos");
         }
     }
 

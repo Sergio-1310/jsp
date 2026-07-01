@@ -1,62 +1,62 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@page import="java.util.List"%>
-<%@page import="modelo.*"%>
-<%
-    String id = request.getParameter("id");
-    ProductoDAO pDao = new ProductoDAO();
-    Producto p = pDao.buscarPorId(id);
-    if (p == null) { response.sendRedirect("productos.jsp"); return; }
-    
-    ComentarioDAO cDao = new ComentarioDAO();
-    List<Comentario> comentarios = cDao.listarPorProducto(id);
-%>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<c:if test="${empty p}"><c:redirect url="productos"/></c:if>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title><%= p.getNombre() %> - TechStore</title>
+    <title>${p.nombre} - TechStore</title>
+    <%@ include file="logo.jsp" %>
+    <!-- Estilos y Scripts Core -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/tailwind-config.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Mulish:wght@400;600&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = { theme: { extend: { colors: { 
-            ink: { 950:'#080810', 900:'#0f0f1a', 800:'#161625', 700:'#1e1e30', 600:'#28283e', 500:'#3a3a54', 400:'#5a5a7a', 300:'#8888aa', 100:'#d8d8ee' },
-            volt: { DEFAULT:'#c8ff00', dark:'#a0cc00' }
-        }, fontFamily: { display:['Syne'], body:['Mulish'] } } } }
-    </script>
-    <style>body { background: #080810; color: #d8d8ee; font-family: 'Mulish'; }</style>
+    <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="min-h-screen pb-20">
+<body class="min-h-screen bg-ink-950 text-ink-50 flex flex-col">
     <%@ include file="navbar.jsp" %>
 
     <main class="max-w-6xl mx-auto px-6 py-12">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mb-20">
             <!-- Imagen del Producto -->
-            <div class="bg-ink-800 border border-ink-600 rounded-3xl aspect-square flex items-center justify-center font-display text-9xl text-ink-600">
-                <%= p.getNombre().charAt(0) %>
+            <div class="bg-ink-800 border border-ink-600 rounded-3xl aspect-square flex items-center justify-center overflow-hidden font-display text-9xl text-ink-600">
+                <c:choose>
+                    <c:when test="${not empty p.imagen}"><img src="img/${p.imagen}" alt="${p.nombre}" class="w-full h-full object-cover"></c:when>
+                    <c:otherwise>${fn:substring(p.nombre, 0, 1)}</c:otherwise>
+                </c:choose>
             </div>
 
             <!-- Info del Producto -->
             <div class="flex flex-col justify-center">
-                <span class="text-xs font-900 text-volt uppercase tracking-[0.2em] mb-2"><%= (p.getCategoria() != null) ? p.getCategoria().getNombre() : "Sin Categoría" %></span>
-                <h1 class="font-display text-4xl font-800 text-white mb-4"><%= p.getNombre() %></h1>
-                <p class="text-ink-300 leading-relaxed mb-8"><%= p.getDescripcion() %></p>
-                
-                <div class="font-display text-5xl font-800 text-volt mb-8">S/ <%= p.getPrecio() %></div>
+                <span class="text-xs font-900 text-volt uppercase tracking-[0.2em] mb-2">${not empty p.categoria ? p.categoria.nombre : "Sin Categoría"}</span>
+                <h1 class="font-display text-4xl font-800 text-ink-100 mb-4">${p.nombre}</h1>
+                <p class="text-ink-300 leading-relaxed mb-6">${p.descripcion}</p>
+
+                <c:if test="${not empty nombreProveedor}">
+                <div class="flex items-center gap-3 p-4 bg-ink-800 border border-ink-600 rounded-2xl mb-8">
+                    <span class="text-[10px] text-ink-500 font-900 uppercase tracking-widest shrink-0">Proveedor</span>
+                    <span class="text-sm font-semibold text-ink-100">${nombreProveedor}</span>
+                </div>
+                </c:if>
+
+                <div class="font-display text-5xl font-800 text-volt mb-8">S/ ${p.precio}</div>
 
                 <div class="flex items-center gap-6 p-6 bg-ink-800 border border-ink-600 rounded-2xl">
                     <div class="flex flex-col">
                         <span class="text-[10px] text-ink-500 font-900 uppercase tracking-widest mb-2">Cantidad</span>
                         <select id="qty-selector" class="bg-ink-700 border border-ink-500 rounded-lg px-3 py-2 text-sm outline-none focus:border-volt">
-                            <% for(int i=1; i <= Math.min(p.getStock(), 10); i++) { %>
-                                <option value="<%= i %>"><%= i %></option>
-                            <% } %>
+                            <c:forEach var="v" begin="1" end="${p.stock < 10 ? p.stock : 10}">
+                                <option value="${v}">${v}</option>
+                            </c:forEach>
                         </select>
                     </div>
                     <div class="flex-1">
-                        <p class="text-xs font-bold mb-3 <%= p.getStock() < 10 ? "text-yellow-400" : "text-ink-400" %>">
-                            <%= p.getStock() < 10 ? "Solo " + p.getStock() + " unidades disponibles" : "Más de 10 unidades disponibles" %>
+                        <p class="text-xs font-bold mb-3 ${p.stock < 10 ? 'text-yellow-400' : 'text-ink-400'}">
+                            ${p.stock < 10 ? 'Solo ' += p.stock += ' unidades disponibles' : 'Más de 10 unidades disponibles'}
                         </p>
-                        <button onclick="addToCart('<%= p.getId() %>')" class="w-full bg-volt text-ink-950 py-3 rounded-xl font-display font-800 hover:bg-volt-dark transition-all">AÑADIR AL CARRITO</button>
+                        <button onclick="addToCart('${p.id}')" class="w-full bg-volt text-ink-950 py-3 rounded-xl font-display font-800 hover:bg-volt-dark transition-all">AÑADIR AL CARRITO</button>
                     </div>
                 </div>
             </div>
@@ -67,29 +67,30 @@
             <h2 class="font-display text-2xl font-800 mb-8 uppercase tracking-widest">Reseñas de clientes</h2>
             
             <div id="comments-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <% for(int i=0; i < comentarios.size(); i++) { 
-                    Comentario c = comentarios.get(i);
-                %>
-                <div class="comment-item bg-ink-800/50 border border-ink-700 p-6 rounded-2xl <%= i >= 6 ? "hidden" : "" %>">
+                <c:forEach var="c" items="${comentarios}" varStatus="status">
+                <div class="comment-item bg-ink-800/50 border border-ink-700 p-6 rounded-2xl ${status.index >= 6 ? 'hidden' : ''}">
                     <div class="flex justify-between items-start mb-4">
                         <div>
-                            <p class="text-sm font-bold text-white"><%= c.getUsuarioNombre() %> <%= c.getUsuarioApellido() %></p>
-                            <p class="text-[10px] text-ink-500"><%= new java.text.SimpleDateFormat("dd MMM, yyyy").format(c.getFecha()) %></p>
+                            <p class="text-sm font-bold text-ink-100">${c.usuarioNombre} ${c.usuarioApellido}</p>
+                            <p class="text-[10px] text-ink-500"><fmt:formatDate value="${c.fecha}" pattern="dd MMM, yyyy"/></p>
                         </div>
                     </div>
-                    <p class="text-volt text-xs font-bold uppercase mb-2"><%= c.getAsunto() %></p>
-                    <p class="text-sm text-ink-300 italic">"<%= c.getDescripcion() %>"</p>
+                    <p class="text-volt text-xs font-bold uppercase mb-2">${c.asunto}</p>
+                    <p class="text-sm text-ink-300 italic">"${c.descripcion}"</p>
                 </div>
-                <% } %>
+                </c:forEach>
             </div>
 
-            <% if(comentarios.size() > 6) { %>
+            <c:choose>
+                <c:when test="${fn:length(comentarios) > 6}">
             <div class="mt-10 text-center">
-                <button id="btn-load-more" onclick="showAllComments()" class="text-xs font-900 text-ink-400 border border-ink-600 px-8 py-3 rounded-full hover:text-white hover:border-volt transition-all">MOSTRAR MÁS COMENTARIOS</button>
+                <button id="btn-load-more" onclick="showAllComments()" class="text-xs font-900 text-ink-400 border border-ink-600 px-8 py-3 rounded-full hover:text-ink-50 hover:border-volt transition-all">MOSTRAR MÁS COMENTARIOS</button>
             </div>
-            <% } else if(comentarios.isEmpty()) { %>
+                </c:when>
+                <c:when test="${empty comentarios}">
                 <p class="text-center text-ink-500 italic py-10 border border-dashed border-ink-700 rounded-3xl">Aún no hay reseñas para este producto.</p>
-            <% } %>
+                </c:when>
+            </c:choose>
         </div>
     </main>
 
@@ -99,5 +100,6 @@
             document.getElementById('btn-load-more').style.display = 'none';
         }
     </script>
+    <%@ include file="footer.jsp" %>
 </body>
 </html>

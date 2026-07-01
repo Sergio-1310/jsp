@@ -7,7 +7,9 @@ public class Producto {
     private String descripcion;
     private double precio;
     private int stock;
+    private String imagen;
     private Categoria categoria;
+    private String idProveedor;
 
     public Producto() {
     }
@@ -66,5 +68,21 @@ public class Producto {
 
     public void setCategoria(Categoria categoria) {
         this.categoria = categoria;
+    }
+
+    public String getImagen() {
+        return imagen;
+    }
+
+    public void setImagen(String imagen) {
+        this.imagen = imagen;
+    }
+
+    public String getIdProveedor() {
+        return idProveedor;
+    }
+
+    public void setIdProveedor(String idProveedor) {
+        this.idProveedor = idProveedor;
     }
 }
