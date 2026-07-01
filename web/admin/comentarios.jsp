@@ -5,7 +5,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Comentarios - TechStore</title>
+    <title>Gestión de Comentarios - TechStore</title>
     <%@ include file="../logo.jsp" %>
     <script>
         (function() {
@@ -14,6 +14,7 @@
             else document.documentElement.classList.remove('dark');
         })();
     </script>
+    <!-- Estilos y Scripts Core -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="${pageContext.request.contextPath}/js/tailwind-config.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Mulish:wght@400;600&display=swap" rel="stylesheet">
@@ -29,23 +30,26 @@
             <div>
                 <h2 class="font-display text-4xl font-800 flex items-center gap-4">
                     <span class="w-2 h-10 bg-volt rounded-full shadow-[0_0_15px_rgba(190,255,0,0.5)]"></span>
-                    Moderación de <span class="text-volt">Comentarios</span>
+                    Gestión de <span class="text-volt">Comentarios</span>
                 </h2>
-                <p class="text-ink-400 mt-2 text-sm ml-6 italic">Revisa, oculta o elimina los comentarios de productos cuando sea necesario.</p>
+                <p class="text-ink-400 mt-2 text-sm ml-6 italic">Modera los comentarios de los clientes sobre los productos.</p>
             </div>
         </div>
 
+        <!-- Buscador y Filtros -->
         <div class="mb-8 flex flex-col md:flex-row gap-4">
-            <div class="flex-grow">
-                <input type="text" id="input-busqueda" placeholder="Buscar por producto, usuario o texto del comentario..." class="w-full bg-ink-900 border border-ink-700 rounded-2xl py-4 px-6 text-ink-100 focus:border-volt/50 transition-all outline-none">
-            </div>
-            <div class="w-full md:w-64">
-                <select id="select-estado" class="w-full bg-ink-900 border border-ink-700 rounded-2xl py-4 px-6 text-ink-100 focus:border-volt/50 outline-none">
-                    <option value="">Todos los estados</option>
-                    <option value="ACTIVO">ACTIVOS</option>
-                    <option value="INACTIVO">OCULTOS</option>
-                </select>
-            </div>
+            <form action="admin" method="GET" class="flex-grow">
+                <input type="hidden" name="accion" value="comentarios">
+                <input type="text" name="q" value="${q}" placeholder="Buscar por asunto, usuario, producto..." class="w-full bg-ink-900 border border-ink-700 rounded-2xl py-4 px-6 text-ink-100 focus:border-volt/50 transition-all outline-none">
+            </form>
+            <form action="admin" method="GET" class="flex-shrink-0">
+                 <input type="hidden" name="accion" value="comentarios">
+                 <select name="estado" onchange="this.form.submit()" class="w-full md:w-64 bg-ink-900 border border-ink-700 rounded-2xl py-4 px-6 text-ink-100 focus:border-volt/50 outline-none">
+                    <option value="" ${empty estado ? 'selected' : ''}>-- Todos los Estados --</option>
+                    <option value="ACTIVO" ${estado == 'ACTIVO' ? 'selected' : ''}>Activos</option>
+                    <option value="INACTIVO" ${estado == 'INACTIVO' ? 'selected' : ''}>Inactivos</option>
+                 </select>
+            </form>
         </div>
 
         <div class="bg-ink-800 border border-ink-700 rounded-[2.5rem] overflow-hidden shadow-2xl">
@@ -53,53 +57,76 @@
                 <thead class="bg-ink-900/40">
                     <tr>
                         <th class="p-6 border-b border-ink-700 font-display text-[10px] uppercase tracking-[0.3em] text-ink-500">ID</th>
-                        <th class="p-6 border-b border-ink-700 font-display text-[10px] uppercase tracking-[0.3em] text-ink-500">Producto</th>
-                        <th class="p-6 border-b border-ink-700 font-display text-[10px] uppercase tracking-[0.3em] text-ink-500">Usuario</th>
                         <th class="p-6 border-b border-ink-700 font-display text-[10px] uppercase tracking-[0.3em] text-ink-500">Comentario</th>
+                        <th class="p-6 border-b border-ink-700 font-display text-[10px] uppercase tracking-[0.3em] text-ink-500">Usuario / Producto</th>
                         <th class="p-6 border-b border-ink-700 font-display text-[10px] uppercase tracking-[0.3em] text-ink-500">Fecha</th>
                         <th class="p-6 border-b border-ink-700 font-display text-[10px] uppercase tracking-[0.3em] text-ink-500">Estado</th>
                         <th class="p-6 border-b border-ink-700 font-display text-[10px] uppercase tracking-[0.3em] text-ink-500 text-right">Acciones</th>
                     </tr>
                 </thead>
                 <tbody id="table-body" class="divide-y divide-ink-700/50">
-                    <c:forEach var="c" items="${comentarios}">
+                    <c:forEach var="c" items="${lista}">
                         <tr class="hover:bg-ink-900/30 transition-all group">
-                            <td class="p-6 font-mono text-volt">${c.id}</td>
-                            <td class="p-6">
-                                <div class="font-bold text-ink-50 group-hover:text-volt transition-colors">${c.producto_nombre}</div>
+                            <td class="p-6 font-mono text-sm text-ink-400">
+                                ${c.id}
+                            </td>
+                            <td class="p-6 max-w-sm">
+                                <div class="font-bold text-ink-50 group-hover:text-volt transition-colors">${c.asunto}</div>
+                                <div class="text-xs text-ink-400 mt-1 line-clamp-2">${c.descripcion}</div>
                             </td>
                             <td class="p-6">
-                                <div class="font-medium text-sm text-ink-200">${c.usuarioNombre} ${c.usuarioApellido}</div>
+                                <div class="font-medium text-sm text-ink-200">${c.usuario.nombre} ${c.usuario.apellido}</div>
+                                <div class="text-[11px] text-ink-500 mt-1">Sobre: ${c.producto.nombre}</div>
                             </td>
-                            <td class="p-6">
-                                <div class="text-ink-100 font-medium">${c.asunto}</div>
-                                <p class="text-sm text-ink-400 mt-2 line-clamp-3">${c.descripcion}</p>
-                            </td>
-                            <td class="p-6 font-mono text-ink-400 text-sm">
+                            <td class="p-6 font-mono text-sm text-ink-400">
                                 <fmt:formatDate value="${c.fecha}" pattern="dd/MM/yyyy HH:mm"/>
                             </td>
                             <td class="p-6">
-                                <span class="px-3 py-1 rounded-lg text-xs font-bold ${c.estado == 'ACTIVO' ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}">
+                                <span class="px-3 py-1 rounded-lg text-xs font-bold 
+                                    ${c.estado == 'ACTIVO' ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}">
                                     ${c.estado}
                                 </span>
                             </td>
                             <td class="p-6 text-right">
                                 <div class="flex justify-end gap-3">
-                                    <button onclick="toggleComentario('${c.id}', '${c.estado}')" class="w-10 h-10 rounded-xl bg-ink-900 flex items-center justify-center text-ink-400 hover:text-volt hover:border-volt/30 border border-ink-700 transition-all">
-                                        <i class="fas ${c.estado == 'ACTIVO' ? 'fa-eye-slash' : 'fa-eye'} text-sm"></i>
-                                    </button>
-                                    <button onclick="eliminarComentario('${c.id}')" class="w-10 h-10 rounded-xl bg-ink-900 flex items-center justify-center text-ink-400 hover:text-red-500 hover:border-red-500/30 border border-ink-700 transition-all">
+                                    <c:set var="confirmMsg" value="${c.estado == 'ACTIVO' ? '¿Seguro que deseas DESACTIVAR este comentario?' : '¿Seguro que deseas ACTIVAR este comentario?'}" />
+                                    <c:set var="icon" value="${c.estado == 'ACTIVO' ? 'fa-eye-slash' : 'fa-eye'}" />
+                                    <c:set var="color" value="${c.estado == 'ACTIVO' ? 'hover:text-yellow-400 hover:border-yellow-400/30' : 'hover:text-green-400 hover:border-green-400/30'}" />
+                                    <a href="admin?accion=cambiarEstadoComentario&id=${c.id}&estadoActual=${c.estado}" title="${c.estado == 'ACTIVO' ? 'Desactivar' : 'Activar'}" 
+                                            class="w-10 h-10 rounded-xl bg-ink-900 flex items-center justify-center text-ink-400 ${color} border border-ink-700 transition-all">
+                                        <i class="fas ${icon} text-sm"></i>
+                                    </a>
+                                    <button title="Eliminar Comentario" onclick="if(confirm('¿Estás seguro de que deseas ELIMINAR este comentario permanentemente?')) window.location.href='admin?accion=eliminarComentario&id=${c.id}'" 
+                                            class="w-10 h-10 rounded-xl bg-ink-900 flex items-center justify-center text-ink-400 hover:text-red-500 hover:border-red-500/30 border border-ink-700 transition-all">
                                         <i class="fas fa-trash-alt text-sm"></i>
                                     </button>
                                 </div>
                             </td>
                         </tr>
                     </c:forEach>
+                    <c:if test="${empty lista}">
+                        <tr>
+                            <td colspan="5" class="p-10 text-center text-ink-500 italic">No se encontraron comentarios con los filtros actuales.</td>
+                        </tr>
+                    </c:if>
                 </tbody>
             </table>
         </div>
     </main>
 
-    <script src="${pageContext.request.contextPath}/admin/js/comentarios.js" defer></script>
+    <script>
+        function updateThemeUI() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const ball = document.getElementById('theme-ball');
+            if(ball) ball.style.transform = isDark ? 'translateX(0)' : 'translateX(1rem)';
+        }
+        function toggleTheme(e) {
+            if(e) e.stopPropagation();
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+            updateThemeUI();
+        }
+        document.addEventListener('DOMContentLoaded', updateThemeUI);
+    </script>
 </body>
 </html>

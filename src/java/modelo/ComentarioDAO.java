@@ -44,6 +44,7 @@ public class ComentarioDAO {
                 }
             }
         } catch (Exception e) {
+            System.err.println("[ComentarioDAO.listarPorProducto] Error");
             e.printStackTrace();
         }
         return lista;
@@ -52,7 +53,9 @@ public class ComentarioDAO {
     public List<Comentario> listarTodos(String busqueda, String estado) {
         List<Comentario> lista = new ArrayList<>();
         StringBuilder sql = new StringBuilder(
-                "SELECT c.*, u.nombre as nombre_usuario, u.apellido as apellido_usuario, p.nombre as nombre_producto FROM comentarios c "
+                "SELECT c.id, c.id_pedido_detalle, c.id_usuario, c.asunto, c.descripcion, c.estado, c.fecha, "
+                        + "u.nombre as nombre_usuario, u.apellido as apellido_usuario, "
+                        + "p.nombre as nombre_producto FROM comentarios c "
                         +
                         "JOIN usuarios u ON c.id_usuario = u.id " +
                         "JOIN pedidos_detalle pd ON c.id_pedido_detalle = pd.id " +

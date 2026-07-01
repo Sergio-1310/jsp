@@ -600,7 +600,8 @@ public class ControladorAdmin extends HttpServlet {
             case "comentarios":
                 String busquedaComentario = request.getParameter("q");
                 String filtroComentarioEstado = request.getParameter("estado");
-                request.setAttribute("comentarios", cDao.listarTodos(busquedaComentario, filtroComentarioEstado));
+                // La vista admin/comentarios.jsp usa el atributo: "lista"
+                request.setAttribute("lista", cDao.listarTodos(busquedaComentario, filtroComentarioEstado));
                 request.setAttribute("q", busquedaComentario);
                 request.setAttribute("estado", filtroComentarioEstado);
                 request.getRequestDispatcher("admin/comentarios.jsp").forward(request, response);
