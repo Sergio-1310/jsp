@@ -209,7 +209,7 @@ public class ControladorAdmin extends HttpServlet {
                 try {
                     String id = request.getParameter("id");
                     String estado = request.getParameter("estado");
-                    boolean exito = cDao.actualizarEstado(id, estado);
+                    boolean exito = cDao.cambiarEstado(id, estado);
                     cambiarComentarioResponse.put("status", exito ? "ok" : "error");
                     cambiarComentarioResponse.put("message", exito ? "Estado del comentario actualizado." : "No se pudo actualizar el estado del comentario.");
                 } catch (Exception e) {
@@ -600,7 +600,7 @@ public class ControladorAdmin extends HttpServlet {
             case "comentarios":
                 String busquedaComentario = request.getParameter("q");
                 String filtroComentarioEstado = request.getParameter("estado");
-                request.setAttribute("comentarios", cDao.listar(busquedaComentario, filtroComentarioEstado));
+                request.setAttribute("comentarios", cDao.listarTodos(busquedaComentario, filtroComentarioEstado));
                 request.setAttribute("q", busquedaComentario);
                 request.setAttribute("estado", filtroComentarioEstado);
                 request.getRequestDispatcher("admin/comentarios.jsp").forward(request, response);

@@ -938,7 +938,7 @@ public class ProductoDAO {
         }
     }
 
-    private String generarProximoIdTabla(Connection con, String tabla, String prefijo, int prefijoLength,
+    public String generarProximoIdTabla(Connection con, String tabla, String prefijo, int prefijoLength,
             int numeroPadding) {
         // Consulta mejorada: Solo considera los IDs que realmente tienen un formato
         // numérico después del prefijo.

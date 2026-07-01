@@ -1,53 +1,88 @@
-async function openEditModal(id) {
+async function openEditComentario(comentarioId) {
     try {
-        const res = await fetch(`pedidos?accion=obtenerComentarioAjax&id=${id}`);
-        if (!res.ok) throw new Error('No se pudo obtener la reseña (HTTP ' + res.status + ')');
-        const data = await res.json();
-        if (!data.id) throw new Error('La reseña no fue encontrada');
-        document.getElementById('edit-comment-id').value = data.id || '';
-        document.getElementById('edit-asunto').value = data.asunto || '';
-        document.getElementById('edit-descripcion').value = data.descripcion || '';
-        document.getElementById('edit-modal').classList.remove('hidden');
-        document.getElementById('edit-modal').classList.add('flex');
-    } catch (err) {
-        alert('Error cargando reseña: ' + err.message);
-    }
-}
+        if (!comentarioId) return;
+        // Cargar reseña para editar
+        const params = new URLSearchParams();
+        params.append('accion', 'obtenerComentarioAjax');
+        params.append('id', comentarioId);
 
-function closeEditModal() {
-    document.getElementById('edit-modal').classList.add('hidden');
-    document.getElementById('edit-modal').classList.remove('flex');
-}
-
-async function submitEdit() {
-    const id = document.getElementById('edit-comment-id').value;
-    const asunto = document.getElementById('edit-asunto').value.trim();
-    const descripcion = document.getElementById('edit-descripcion').value.trim();
-    if (!id || !asunto || !descripcion) {
-        alert('Completa asunto y descripción');
-        return;
-    }
-    const params = new URLSearchParams();
-    params.append('accion', 'editarComentarioAjax');
-    params.append('id', id);
-    params.append('asunto', asunto);
-    params.append('descripcion', descripcion);
-    try {
         const res = await fetch('pedidos', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: params.toString()
         });
-        if (!res.ok) throw new Error('Respuesta del servidor: ' + res.status);
+        if (!res.ok) throw new Error('No se pudo obtener la reseña');
+
         const data = await res.json();
-        if (data.status === 'ok') {
-            alert(data.message);
-            closeEditModal();
-            location.reload();
-        } else {
-            alert(data.message || 'No se pudo actualizar');
+        if (!data || !data.id) {
+            alert('No se pudo cargar la reseña');
+            return;
         }
+
+        const modal = document.getElementById('review-edit-modal');
+        if (!modal) {
+            alert('No hay modal de edición configurado (id=review-edit-modal).');
+            return;
+        }
+
+        const asunto = document.getElementById('modal-edit-asunto');
+        const descripcion = document.getElementById('modal-edit-descripcion');
+        const inputId = document.getElementById('modal-edit-id');
+        if (asunto) asunto.value = data.asunto || '';
+        if (descripcion) descripcion.value = data.descripcion || '';
+        if (inputId) inputId.value = data.id;
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
     } catch (err) {
-        alert('Error en servidor: ' + err.message);
+        alert('Error abriendo edición: ' + err.message);
     }
 }
+
+async function submitEditComentario() {
+    try {
+        const id = document.getElementById('modal-edit-id')?.value;
+        const asunto = document.getElementById('modal-edit-asunto')?.value?.trim();
+        const descripcion = document.getElementById('modal-edit-descripcion')?.value?.trim();
+
+        if (!id) {
+            alert('ID de reseña inválido');
+            return;
+        }
+        if (!asunto || !descripcion) {
+            alert('Completa asunto y descripción');
+            return;
+        }
+
+        const params = new URLSearchParams();
+        params.append('accion', 'editarComentarioAjax');
+        params.append('id', id);
+        params.append('asunto', asunto);
+        params.append('descripcion', descripcion);
+
+        const res = await fetch('pedidos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: params.toString()
+        });
+
+        if (!res.ok) throw new Error('Respuesta del servidor: ' + res.status);
+        const data = await res.json();
+
+        if (data.status === 'ok') {
+            alert(data.message || 'Reseña actualizada');
+            const modal = document.getElementById('review-edit-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+            location.reload();
+        } else {
+            alert(data.message || 'Error al actualizar reseña');
+        }
+    } catch (err) {
+        alert('Error guardando edición: ' + err.message);
+    }
+}
+
+

@@ -288,11 +288,13 @@ public class ControladorPedido extends HttpServlet {
     private void verMisResenas(HttpServletRequest request, HttpServletResponse response, Usuario u)
             throws ServletException, IOException {
         ComentarioDAO comentarioDAO = new ComentarioDAO();
-        List<Comentario> resenas = comentarioDAO.listarPorUsuario(u.getId());
 
-        request.setAttribute("resenas", resenas);
+        // La vista web/resenas.jsp espera: productosConResenas -> List<ProductoResenas>
+        // donde cada elemento tiene: pr.producto y pr.resenas.
+        request.setAttribute("productosConResenas", comentarioDAO.listarAgrupadoPorUsuario(u.getId()));
         request.getRequestDispatcher("resenas.jsp").forward(request, response);
     }
+
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)

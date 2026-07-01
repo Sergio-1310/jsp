@@ -54,7 +54,14 @@
                     </div>
                     <div class="flex-1">
                         <p class="text-xs font-bold mb-3 ${p.stock < 10 ? 'text-yellow-400' : 'text-ink-400'}">
-                            ${p.stock < 10 ? 'Solo ' += p.stock += ' unidades disponibles' : 'Más de 10 unidades disponibles'}
+                            <c:choose>
+                                <c:when test="${p.stock < 10}">
+                                    Solo ${p.stock} unidades disponibles
+                                </c:when>
+                                <c:otherwise>
+                                    Más de 10 unidades disponibles
+                                </c:otherwise>
+                            </c:choose>
                         </p>
                         <button onclick="addToCart('${p.id}')" class="w-full bg-volt text-ink-950 py-3 rounded-xl font-display font-800 hover:bg-volt-dark transition-all">AÑADIR AL CARRITO</button>
                     </div>
@@ -71,7 +78,7 @@
                 <div class="comment-item bg-ink-800/50 border border-ink-700 p-6 rounded-2xl ${status.index >= 6 ? 'hidden' : ''}">
                     <div class="flex justify-between items-start mb-4">
                         <div>
-                            <p class="text-sm font-bold text-ink-100">${c.usuarioNombre} ${c.usuarioApellido}</p>
+                            <p class="text-sm font-bold text-ink-100">${c.usuario.nombre} ${c.usuario.apellido}</p>
                             <p class="text-[10px] text-ink-500"><fmt:formatDate value="${c.fecha}" pattern="dd MMM, yyyy"/></p>
                         </div>
                     </div>
