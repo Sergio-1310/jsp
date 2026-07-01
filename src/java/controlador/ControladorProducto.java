@@ -33,7 +33,7 @@ public class ControladorProducto extends HttpServlet {
         }
 
         // Cargamos todas las listas necesarias para productos.jsp
-        request.setAttribute("productos", dao.listar());
+        request.setAttribute("productos", dao.listar(null));
         request.setAttribute("tendencia", dao.listarTendencia());
         request.setAttribute("ultimos", dao.listarUltimos());
 

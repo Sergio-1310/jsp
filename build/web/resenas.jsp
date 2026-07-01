@@ -7,13 +7,14 @@
 <head>
     <meta charset="UTF-8">
     <title>Mis Reseñas - TechStore</title>
+    <%@ include file="logo.jsp" %>
     <!-- Estilos y Scripts Core -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="js/tailwind-config.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Mulish:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="bg-ink-950 min-h-screen pb-20">
+<body class="min-h-screen bg-ink-950 text-ink-50 flex flex-col">
     <%@ include file="navbar.jsp" %>
 
     <div class="max-w-4xl mx-auto py-12 px-6">
@@ -31,7 +32,7 @@
                 <div class="w-20 h-20 sm:w-24 sm:h-24 bg-ink-700 border border-ink-700 rounded-2xl flex items-center justify-center overflow-hidden flex-shrink-0">
                     <c:choose>
                         <c:when test="${not empty r.imagen && r.imagen ne 'null'}">
-                            <img src="${pageContext.request.contextPath}/img/${r.imagen}" alt="${r.producto_nombre}" class="w-full h-full object-cover">
+                            <img src="img/${r.imagen}" alt="${r.producto_nombre}" class="w-full h-full object-cover">
                         </c:when>
                         <c:otherwise>
                             <span class="font-display text-4xl font-800 text-ink-500 select-none">
@@ -86,5 +87,6 @@
             </c:choose>
         </div>
     </div>
+    <%@ include file="footer.jsp" %>
 </body>
 </html>

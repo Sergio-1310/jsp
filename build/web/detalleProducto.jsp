@@ -8,13 +8,14 @@
 <head>
     <meta charset="UTF-8">
     <title>${p.nombre} - TechStore</title>
+    <%@ include file="logo.jsp" %>
     <!-- Estilos y Scripts Core -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="js/tailwind-config.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Mulish:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="min-h-screen pb-20">
+<body class="min-h-screen bg-ink-950 text-ink-50 flex flex-col">
     <%@ include file="navbar.jsp" %>
 
     <main class="max-w-6xl mx-auto px-6 py-12">
@@ -31,8 +32,15 @@
             <div class="flex flex-col justify-center">
                 <span class="text-xs font-900 text-volt uppercase tracking-[0.2em] mb-2">${not empty p.categoria ? p.categoria.nombre : "Sin Categoría"}</span>
                 <h1 class="font-display text-4xl font-800 text-ink-100 mb-4">${p.nombre}</h1>
-                <p class="text-ink-300 leading-relaxed mb-8">${p.descripcion}</p>
-                
+                <p class="text-ink-300 leading-relaxed mb-6">${p.descripcion}</p>
+
+                <c:if test="${not empty nombreProveedor}">
+                <div class="flex items-center gap-3 p-4 bg-ink-800 border border-ink-600 rounded-2xl mb-8">
+                    <span class="text-[10px] text-ink-500 font-900 uppercase tracking-widest shrink-0">Proveedor</span>
+                    <span class="text-sm font-semibold text-ink-100">${nombreProveedor}</span>
+                </div>
+                </c:if>
+
                 <div class="font-display text-5xl font-800 text-volt mb-8">S/ ${p.precio}</div>
 
                 <div class="flex items-center gap-6 p-6 bg-ink-800 border border-ink-600 rounded-2xl">
@@ -92,5 +100,6 @@
             document.getElementById('btn-load-more').style.display = 'none';
         }
     </script>
+    <%@ include file="footer.jsp" %>
 </body>
 </html>
