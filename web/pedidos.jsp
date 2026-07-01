@@ -57,6 +57,9 @@
                             <svg class="w-4 h-4 text-volt" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                             Artículos Comprados
                         </h4>
+                        <div class="mb-4">
+                            <button class="text-xs font-900 text-ink-400 border border-ink-600 px-4 py-2 rounded-full hover:text-ink-50 hover:border-volt transition-all" onclick="openOrderModal('${p.id}')">VER ARTÍCULOS</button>
+                        </div>
                         <div class="space-y-3">
                             <c:forEach var="det" items="${p.detalles}">
                                 <div class="flex justify-between items-center bg-ink-700/30 p-4 rounded-2xl border border-ink-700">
@@ -100,6 +103,28 @@
             </c:choose>
         </div>
     </div>
+    <!-- Order details modal -->
+    <div id="order-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50">
+        <div class="bg-ink-900 rounded-3xl w-full max-w-3xl p-6 mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-ink-50 font-bold text-lg">Detalle del pedido <span id="modal-order-id" class="font-mono text-ink-400 ml-2"></span></h3>
+                <button onclick="closeOrderModal()" class="text-ink-400">Cerrar</button>
+            </div>
+            <div id="modal-order-content" class="space-y-3 max-h-72 overflow-auto mb-4"></div>
+            <div id="modal-review-form" class="hidden">
+                <h4 class="text-ink-300 text-sm mb-2">Dejar reseña para: <span id="modal-product-name" class="text-ink-50 font-bold"></span></h4>
+                <input type="hidden" id="modal-pedido-detalle-id">
+                <input type="text" id="modal-asunto" placeholder="Asunto" class="w-full mb-3 p-3 rounded-lg bg-ink-800 border border-ink-700" />
+                <textarea id="modal-descripcion" rows="4" placeholder="Escribe tu reseña..." class="w-full p-3 rounded-lg bg-ink-800 border border-ink-700 mb-3"></textarea>
+                <div class="flex justify-end gap-3">
+                    <button onclick="submitReview()" class="bg-volt text-ink-950 px-6 py-2 rounded-2xl">ENVIAR RESEÑA</button>
+                    <button onclick="hideReviewForm()" class="px-6 py-2 rounded-2xl border border-ink-600">CANCELAR</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/pedidos.js"></script>
     <%@ include file="footer.jsp" %>
 </body>
 </html>

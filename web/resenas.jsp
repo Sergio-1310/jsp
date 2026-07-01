@@ -43,7 +43,10 @@
                 </div>
 
                 <!-- Contenido de la Reseña -->
-                <div class="flex-1">
+                    <div class="flex-1">
+                        <div class="flex justify-end mb-2">
+                            <button class="text-xs px-3 py-1 border border-ink-600 rounded-full" onclick="openEditModal('${r.id}')">Editar</button>
+                        </div>
                     <div class="flex flex-col md:flex-row justify-between gap-2 mb-4">
                         <div class="flex-1">
                             <span class="text-[10px] text-ink-500 font-900 uppercase tracking-widest block mb-1">Producto</span>
@@ -87,6 +90,24 @@
             </c:choose>
         </div>
     </div>
+    <!-- Edit review modal -->
+    <div id="edit-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50">
+        <div class="bg-ink-900 rounded-3xl w-full max-w-2xl p-6 mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-ink-50 font-bold text-lg">Editar reseña</h3>
+                <button onclick="closeEditModal()" class="text-ink-400">Cerrar</button>
+            </div>
+            <input type="hidden" id="edit-comment-id">
+            <input type="text" id="edit-asunto" placeholder="Asunto" class="w-full mb-3 p-3 rounded-lg bg-ink-800 border border-ink-700" />
+            <textarea id="edit-descripcion" rows="5" placeholder="Descripción" class="w-full p-3 rounded-lg bg-ink-800 border border-ink-700 mb-3"></textarea>
+            <div class="flex justify-end gap-3">
+                <button onclick="submitEdit()" class="bg-volt text-ink-950 px-6 py-2 rounded-2xl">GUARDAR</button>
+                <button onclick="closeEditModal()" class="px-6 py-2 rounded-2xl border border-ink-600">CANCELAR</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/resenas.js"></script>
     <%@ include file="footer.jsp" %>
 </body>
 </html>
