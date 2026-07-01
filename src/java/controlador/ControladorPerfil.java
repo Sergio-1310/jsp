@@ -58,7 +58,7 @@ public class ControladorPerfil extends HttpServlet {
             // Actualizamos la sesión para que el navbar refleje los cambios de nombre
             session.setAttribute("usuario", usuarioDAO.obtenerPorId(u.getId()));
 
-            response.sendRedirect("perfil");
+            response.sendRedirect("perfil?res=datos_ok");
         } else if (accion.equalsIgnoreCase("CambiarPassword")) {
             String passActual = request.getParameter("actual");
             String passNueva = request.getParameter("nueva");
@@ -67,8 +67,7 @@ public class ControladorPerfil extends HttpServlet {
             Usuario uValidar = usuarioDAO.validar(usuario.getEmail(), passActual);
 
             if (uValidar != null) {
-                uValidar.setContrasena(passNueva);
-                usuarioDAO.cambiarPassword(uValidar);
+                usuarioDAO.actualizarContrasena(uValidar.getId(), passNueva);
                 response.sendRedirect("perfil?res=pass_ok");
             } else {
                 response.sendRedirect("perfil?res=pass_error");

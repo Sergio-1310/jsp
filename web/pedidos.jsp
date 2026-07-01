@@ -8,13 +8,14 @@
 <head>
     <meta charset="UTF-8">
     <title>Mis Pedidos - TechStore</title>
+    <%@ include file="logo.jsp" %>
     <!-- Estilos y Scripts Core -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="js/tailwind-config.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Mulish:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="bg-ink-950 min-h-screen pb-20">
+<body class="min-h-screen bg-ink-950 text-ink-50 flex flex-col">
     <%@ include file="navbar.jsp" %>
 
     <div class="max-w-5xl mx-auto py-12 px-6">
@@ -99,5 +100,6 @@
             </c:choose>
         </div>
     </div>
+    <%@ include file="footer.jsp" %>
 </body>
 </html>

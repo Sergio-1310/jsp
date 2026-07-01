@@ -7,14 +7,16 @@
 <head>
     <meta charset="UTF-8">
     <title>TechStore - Productos</title>
+    <%@ include file="logo.jsp" %>
     <!-- Estilos y Scripts Core -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="js/tailwind-config.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Mulish:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="min-h-screen pb-20">
+<body class="min-h-screen bg-ink-950 text-ink-50 flex flex-col">
     <%@ include file="navbar.jsp" %>
+    
 
     <!-- SECCIÓN CARRUSEL (BANNERS) -->
     <div id="carousel-section" class="max-w-7xl mx-auto px-6 mt-10">
@@ -58,7 +60,7 @@
         </div>
     </div>
 
-    <main class="max-w-7xl mx-auto px-6 py-10">
+    <main class="flex-grow max-w-7xl mx-auto px-6 py-10 w-full">
         <!-- SECCIÓN POPULAR -->
         <section class="mb-16">
             <div class="flex items-center justify-between mb-6">
@@ -191,5 +193,6 @@
         });
     </script>
     <script src="js/productos.js" defer></script>
+    <%@ include file="footer.jsp" %>
 </body>
 </html>
