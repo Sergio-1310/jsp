@@ -140,13 +140,7 @@
                                placeholder="Ej: Teclado Mecánico RGB">
                     </div>
 
-                    <!-- Proveedor -->
-                    <div class="space-y-2">
-                        <label class="text-[10px] font-900 text-ink-400 uppercase tracking-[0.2em] ml-2">Proveedor</label>
-                        <select name="id_proveedor" required class="w-full bg-ink-900 border border-ink-700 rounded-2xl py-4 px-6 text-ink-100 focus:border-volt/50 transition-all outline-none appearance-none">
-                            <%-- Los proveedores se cargarán dinámicamente --%>
-                        </select>
-                    </div>
+                    
 
                     <!-- Categoría -->
                     <div class="space-y-2">
@@ -163,20 +157,6 @@
                                class="w-full bg-ink-900 border border-ink-700 rounded-2xl py-4 px-6 text-ink-100 focus:border-volt/50 transition-all outline-none font-bold">
                     </div>
 
-                    <!-- Precio Compra -->
-                    <div class="space-y-2">
-                        <label class="text-[10px] font-900 text-ink-400 uppercase tracking-[0.2em] ml-2">Precio Compra (S/)</label>
-                        <input type="number" step="0.01" name="precio_compra" value="0.00" required
-                               class="w-full bg-ink-900 border border-ink-700 rounded-2xl py-4 px-6 text-ink-100 focus:border-volt/50 transition-all outline-none font-bold"
-                               placeholder="Costo del proveedor">
-                    </div>
-
-                    <!-- Stock -->
-                    <div class="space-y-2">
-                        <label class="text-[10px] font-900 text-ink-400 uppercase tracking-[0.2em] ml-2">Stock Inicial</label>
-                        <input type="number" name="stock" value="1" required
-                               class="w-full bg-ink-900 border border-ink-700 rounded-2xl py-4 px-6 text-ink-100 focus:border-volt/50 transition-all outline-none">
-                    </div>
                 </div>
 
                 <!-- Imagen -->

@@ -39,6 +39,7 @@
                     <button type="submit" name="accion" value="Ingresar" class="w-full bg-volt text-ink-950 font-display font-700 tracking-wide py-2.5 rounded-lg hover:bg-volt-dark transition-colors uppercase">Entrar</button>
                 </form>
                 <p class="text-center text-ink-400 text-xs mt-4">Demo admin: <span class="text-ink-200 font-medium">admin@techstore.com</span> / <span class="text-ink-200 font-medium">admin123</span></p>
+                <p class="text-center text-ink-400 text-xs mt-1">Demo empleado: <span class="text-ink-200 font-medium">empleado@techstore.com</span> / <span class="text-ink-200 font-medium">empleado123</span></p>
             </div>
 
             <!-- REGISTER TAB -->

@@ -1,5 +1,6 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <c:if test="${empty usuario}"><c:redirect url="login.jsp"/></c:if>
 
 <!DOCTYPE html>
@@ -200,15 +201,65 @@
                             </c:if>
                         </div>
 
-                        <form action="direcciones" method="post" class="self-end sm:self-auto">
-                            <input type="hidden" name="accion" value="Eliminar">
-                            <input type="hidden" name="id" value="${d.id}">
-                            <button type="submit" class="delete-direction-btn bg-red-600/10 border border-red-600/20 text-red-400 hover:bg-red-600 hover:text-white px-4 py-2 rounded-xl text-xs font-bold transition-all">
-                                Eliminar
+                        <div class="flex flex-col sm:flex-row gap-3 self-end sm:self-auto">
+                            <button type="button" 
+                                    class="edit-direction-btn bg-volt/10 border border-volt/20 text-volt hover:bg-volt/20 px-4 py-2 rounded-xl text-xs font-bold transition-all"
+                                    data-id="${d.id}"
+                                    data-direccion="${d.direccion}"
+                                    data-referencia="${d.referencia}"
+                                    data-ciudad="${d.ciudad}">
+                                Editar
                             </button>
-                        </form>
+
+                            <form action="direcciones" method="post" class="">
+                                <input type="hidden" name="accion" value="Eliminar">
+                                <input type="hidden" name="id" value="${d.id}">
+                                <button type="submit" class="delete-direction-btn bg-red-600/10 border border-red-600/20 text-red-400 hover:bg-red-600 hover:text-white px-4 py-2 rounded-xl text-xs font-bold transition-all">
+                                    Eliminar
+                                </button>
+                            </form>
+                        </div>
                     </div>
                     </c:forEach>
+                </div>
+
+                <!-- Modal Editar Dirección -->
+                <div id="edit-direction-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50">
+                    <div class="bg-ink-900 rounded-[2rem] w-full max-w-xl mx-4 border border-ink-700 p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-display text-ink-50 text-lg font-800">Editar Dirección</h3>
+                            <button type="button" id="edit-direction-close" class="text-ink-400 hover:text-ink-50 transition-colors">Cerrar</button>
+                        </div>
+
+                        <form action="direcciones" method="post" class="space-y-4">
+                            <input type="hidden" name="accion" value="Editar">
+                            <input type="hidden" name="id" id="edit-direction-id">
+
+                            <div>
+                                <span class="text-[10px] text-ink-400 font-900 uppercase tracking-widest block mb-2">Dirección</span>
+                                <input type="text" name="direccion" id="edit-direction-direccion" required
+                                       class="w-full bg-ink-700 border border-ink-600 rounded-xl p-3 text-sm text-ink-50 placeholder-ink-500 focus:outline-none focus:border-volt/50 transition-colors">
+                            </div>
+
+                            <div>
+                                <span class="text-[10px] text-ink-400 font-900 uppercase tracking-widest block mb-2">Ciudad</span>
+                                <input type="text" name="ciudad" id="edit-direction-ciudad" required
+                                       class="w-full bg-ink-700 border border-ink-600 rounded-xl p-3 text-sm text-ink-50 placeholder-ink-500 focus:outline-none focus:border-volt/50 transition-colors">
+                            </div>
+
+                            <div>
+                                <span class="text-[10px] text-ink-400 font-900 uppercase tracking-widest block mb-2">Referencia (Opcional)</span>
+                                <input type="text" name="referencia" id="edit-direction-referencia"
+                                       class="w-full bg-ink-700 border border-ink-600 rounded-xl p-3 text-sm text-ink-50 placeholder-ink-500 focus:outline-none focus:border-volt/50 transition-colors">
+                            </div>
+
+                            <div class="flex justify-end pt-2">
+                                <button type="submit" class="bg-volt text-ink-950 px-8 py-3.5 rounded-2xl font-display font-800 text-sm hover:bg-volt-dark transition-all transform hover:scale-[1.02]">
+                                    GUARDAR CAMBIOS
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
 

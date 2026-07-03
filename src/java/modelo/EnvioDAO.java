@@ -13,10 +13,12 @@ public class EnvioDAO {
     public List<Envio> listar(String busqueda, String estado) {
         List<Envio> lista = new ArrayList<>();
         StringBuilder sql = new StringBuilder();
-        sql.append("SELECT e.id, e.id_pedido, e.estado, d.direccion, d.ciudad, d.referencia ");
+        // Se cambia e.estado por p.estado para obtener el estado desde la tabla de
+        // pedidos.
+        sql.append("SELECT e.id, e.id_pedido, p.estado, d.direccion, d.ciudad, d.referencia ");
         sql.append("FROM envios e ");
         sql.append("JOIN direcciones d ON e.id_direccion = d.id ");
-        sql.append("JOIN pedidos p ON e.id_pedido = p.id ");
+        sql.append("JOIN pedidos p ON e.id_pedido = p.id "); // El JOIN ya existía, solo se cambia el SELECT.
 
         boolean hasFiltroEstado = estado != null && !estado.trim().isEmpty();
         boolean hasBusqueda = busqueda != null && !busqueda.trim().isEmpty();
@@ -26,7 +28,8 @@ public class EnvioDAO {
         }
 
         if (hasFiltroEstado) {
-            sql.append("e.estado = ?");
+            // Se filtra por el estado del pedido.
+            sql.append("p.estado = ?");
         }
 
         if (hasBusqueda) {
@@ -35,7 +38,8 @@ public class EnvioDAO {
             } else {
                 sql.append("(");
             }
-            sql.append("e.id ILIKE ? OR e.id_pedido ILIKE ? OR d.direccion ILIKE ? OR d.ciudad ILIKE ? OR e.estado ILIKE ?");
+            sql.append(
+                    "e.id ILIKE ? OR e.id_pedido ILIKE ? OR d.direccion ILIKE ? OR d.ciudad ILIKE ? OR p.estado ILIKE ?");
             sql.append(")");
         }
 
@@ -74,10 +78,19 @@ public class EnvioDAO {
     }
 
     public boolean actualizarEstado(String id, String nuevoEstado) {
-        String sql = "UPDATE envios SET estado = ? WHERE id = ?";
+        // Ahora se actualiza el estado en la tabla 'pedidos' usando el id del envío
+        // para encontrar el pedido correcto.
+        String sql = "UPDATE pedidos SET estado = ? WHERE id = (SELECT id_pedido FROM envios WHERE id = ?)";
         try (Connection con = cn.conectar(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, nuevoEstado);
             ps.setString(2, id);
+
+            // Opcional: También podrías querer sincronizar el estado en la tabla 'envios'
+            // si es necesario.
+            // Por ejemplo, si 'EN_CAMINO' existe en ambas tablas.
+            // String sqlEnvio = "UPDATE envios SET estado = ? WHERE id = ?";
+            // ... (ejecutar otra consulta si es necesario)
+
             return ps.executeUpdate() > 0;
         } catch (Exception e) {
             e.printStackTrace();
@@ -86,9 +99,11 @@ public class EnvioDAO {
     }
 
     public Envio obtenerPorId(String id) {
-        String sql = "SELECT e.id, e.id_pedido, e.estado, d.direccion, d.ciudad, d.referencia " +
-                     "FROM envios e JOIN direcciones d ON e.id_direccion = d.id " +
-                     "WHERE e.id = ?";
+        // Se obtiene el estado de la tabla de pedidos.
+        String sql = "SELECT e.id, e.id_pedido, p.estado, d.direccion, d.ciudad, d.referencia " +
+                "FROM envios e JOIN direcciones d ON e.id_direccion = d.id " +
+                "JOIN pedidos p ON e.id_pedido = p.id " +
+                "WHERE e.id = ?";
         try (Connection con = cn.conectar(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, id);
             try (ResultSet rs = ps.executeQuery()) {

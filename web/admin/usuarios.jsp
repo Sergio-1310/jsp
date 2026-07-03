@@ -39,11 +39,18 @@
         </div>
 
         <!-- Buscador -->
-        <div class="mb-8">
-            <form action="admin" method="GET" id="search-form" class="flex gap-4">
-                <input type="hidden" name="accion" value="usuarios">
-                <input type="text" name="q" id="search-input" value="${q}" placeholder="Buscar por nombre, apellido o email..." class="flex-grow bg-ink-900 border border-ink-700 rounded-2xl py-4 px-6 text-ink-100 focus:border-volt/50 transition-all outline-none">
-            </form>
+        <div class="mb-8 flex flex-col md:flex-row gap-4">
+            <div class="flex-grow">
+                <input type="text" id="input-busqueda" value="${q}" placeholder="Buscar por nombre, apellido o email..." class="w-full bg-ink-900 border border-ink-700 rounded-2xl py-4 px-6 text-ink-100 focus:border-volt/50 transition-all outline-none">
+            </div>
+            <div class="w-full md:w-64">
+                <select id="select-rol" class="w-full bg-ink-900 border border-ink-700 rounded-2xl py-4 px-6 text-ink-100 focus:border-volt/50 outline-none">
+                    <option value="">Todos los roles</option>
+                    <option value="CLIENTE" ${rol == 'CLIENTE' ? 'selected' : ''}>CLIENTE</option>
+                    <option value="ADMIN" ${rol == 'ADMIN' ? 'selected' : ''}>ADMIN</option>
+                    <option value="EMPLEADO" ${rol == 'EMPLEADO' ? 'selected' : ''}>EMPLEADO</option>
+                </select>
+            </div>
         </div>
 
         <div class="bg-ink-800 border border-ink-700 rounded-[2.5rem] overflow-hidden shadow-2xl">
@@ -108,7 +115,7 @@
 
     <!-- Modal para Nuevo Usuario -->
     <div id="modal-nuevo-usuario" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-        <div class="bg-ink-800 border border-ink-700 rounded-[2.5rem] p-10 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto relative">
+        <div class="bg-ink-800 border border-ink-700 rounded-[2.5rem] p-10 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto relative overflow-x-hidden">
             <button onclick="cerrarModalNuevoUsuario()" class="absolute top-6 right-6 w-10 h-10 rounded-full bg-ink-900 text-ink-400 hover:bg-red-500 hover:text-white transition-all flex items-center justify-center">
                 <i class="fas fa-times"></i>
             </button>
@@ -188,51 +195,22 @@
     <div id="toast-container" class="fixed top-10 right-10 z-[100] space-y-3"></div>
 
     <script src="${pageContext.request.contextPath}/admin/js/usuarios-modal.js" defer></script>
-    <script>
-        function updateThemeUI() {
-            const isDark = document.documentElement.classList.contains('dark');
-            const ball = document.getElementById('theme-ball');
-            const labelDia = document.getElementById('label-dia');
-            const labelNoche = document.getElementById('label-noche');
-            
-            if(ball) ball.style.transform = isDark ? 'translateX(0)' : 'translateX(1rem)';
-
-            if(labelDia && labelNoche) {
-                if(isDark) {
-                    labelNoche.classList.add('text-volt');
-                    labelNoche.classList.remove('text-ink-500');
-                    labelDia.classList.add('text-ink-500');
-                    labelDia.classList.remove('text-volt');
-                } else {
-                    labelDia.classList.add('text-volt');
-                    labelDia.classList.remove('text-ink-500');
-                    labelNoche.classList.add('text-ink-500');
-                    labelNoche.classList.remove('text-volt');
-                }
-            }
-        }
-
-        function toggleTheme(e) {
-            if(e) e.stopPropagation();
-            const html = document.documentElement;
-            html.classList.toggle('dark');
-            localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
-            updateThemeUI();
-        }
-        document.addEventListener('DOMContentLoaded', updateThemeUI);
-
-        // Búsqueda en tiempo real
-        const searchInput = document.getElementById('search-input');
+    <script defer>
+        // Búsqueda y filtro en tiempo real
+        const searchInput = document.getElementById('input-busqueda');
+        const rolSelect = document.getElementById('select-rol');
         const tableBody = document.getElementById('table-body');
         let searchTimeout;
 
-        searchInput.addEventListener('input', function () {
+        function fetchUsuarios() {
             clearTimeout(searchTimeout);
             searchTimeout = setTimeout(() => {
-                const query = searchInput.value;
+                const query = searchInput.value.trim();
+                const rol = rolSelect.value;
                 const url = new URL(window.location);
                 url.searchParams.set('accion', 'usuarios');
                 url.searchParams.set('q', query);
+                url.searchParams.set('rol', rol);
                 
                 fetch(url)
                     .then(response => response.text())
@@ -240,9 +218,13 @@
                         const parser = new DOMParser();
                         const doc = parser.parseFromString(html, 'text/html');
                         tableBody.innerHTML = doc.getElementById('table-body').innerHTML;
+                        // Actualizar la URL en el navegador sin recargar
+                        window.history.pushState({}, '', url);
                     });
             }, 300);
-        });
+        }
+        searchInput.addEventListener('input', fetchUsuarios);
+        rolSelect.addEventListener('change', fetchUsuarios);
     </script>
 </body>
 </html>

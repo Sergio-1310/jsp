@@ -28,7 +28,7 @@ import modelo.ComentarioDAO;
 import modelo.Envio;
 import modelo.EnvioDAO;
 import modelo.ReporteDAO;
-import modelo.PdfGenerator;
+import modelo.ReporteGraficoGenerador;
 
 @WebServlet("/admin")
 @MultipartConfig(maxFileSize = 1024 * 1024 * 5) // Máximo 5MB
@@ -51,10 +51,14 @@ public class ControladorAdmin extends HttpServlet {
         }
 
         String accion = request.getParameter("accion");
-        if (accion == null)
-            accion = "dashboard";
+        if (accion == null) {
+            accion = "bienvenida"; // Nueva acción por defecto
+        }
 
         switch (accion) {
+            case "bienvenida":
+                request.getRequestDispatcher("admin/bienvenida.jsp").forward(request, response);
+                break;
             case "dashboard":
                 request.setAttribute("totalProductos", pDao.contarTotal());
                 request.setAttribute("totalUsuarios", uDao.contarTotal());
@@ -185,6 +189,23 @@ public class ControladorAdmin extends HttpServlet {
                 }
                 response.getWriter().write(new Gson().toJson(metodoJsonResponse));
                 return;
+            case "eliminarMetodoPagoAjax":
+                response.setContentType("application/json");
+                response.setCharacterEncoding("UTF-8");
+                Map<String, Object> eliminarMetodoResponse = new java.util.HashMap<>();
+                try {
+                    String id = request.getParameter("id");
+                    boolean exito = mDao.eliminar(id);
+                    eliminarMetodoResponse.put("status", exito ? "ok" : "error");
+                    eliminarMetodoResponse.put("message", exito ? "Método de pago eliminado."
+                            : "No se pudo eliminar. Es posible que esté asociado a un pedido existente.");
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    eliminarMetodoResponse.put("status", "error");
+                    eliminarMetodoResponse.put("message", "Error en el servidor: " + e.getMessage());
+                }
+                response.getWriter().write(new Gson().toJson(eliminarMetodoResponse));
+                return;
             case "guardarEnvioAjax":
                 response.setContentType("application/json");
                 response.setCharacterEncoding("UTF-8");
@@ -194,7 +215,8 @@ public class ControladorAdmin extends HttpServlet {
                     String estado = request.getParameter("estado");
                     boolean exito = eDao.actualizarEstado(id, estado);
                     envioJsonResponse.put("status", exito ? "ok" : "error");
-                    envioJsonResponse.put("message", exito ? "Estado de envío actualizado." : "No se pudo actualizar el estado del envío.");
+                    envioJsonResponse.put("message",
+                            exito ? "Estado de envío actualizado." : "No se pudo actualizar el estado del envío.");
                 } catch (Exception e) {
                     e.printStackTrace();
                     envioJsonResponse.put("status", "error");
@@ -211,7 +233,8 @@ public class ControladorAdmin extends HttpServlet {
                     String estado = request.getParameter("estado");
                     boolean exito = cDao.cambiarEstado(id, estado);
                     cambiarComentarioResponse.put("status", exito ? "ok" : "error");
-                    cambiarComentarioResponse.put("message", exito ? "Estado del comentario actualizado." : "No se pudo actualizar el estado del comentario.");
+                    cambiarComentarioResponse.put("message", exito ? "Estado del comentario actualizado."
+                            : "No se pudo actualizar el estado del comentario.");
                 } catch (Exception e) {
                     e.printStackTrace();
                     cambiarComentarioResponse.put("status", "error");
@@ -227,7 +250,8 @@ public class ControladorAdmin extends HttpServlet {
                     String id = request.getParameter("id");
                     boolean exito = cDao.eliminar(id);
                     eliminarComentarioResponse.put("status", exito ? "ok" : "error");
-                    eliminarComentarioResponse.put("message", exito ? "Comentario eliminado." : "No se pudo eliminar el comentario.");
+                    eliminarComentarioResponse.put("message",
+                            exito ? "Comentario eliminado." : "No se pudo eliminar el comentario.");
                 } catch (Exception e) {
                     e.printStackTrace();
                     eliminarComentarioResponse.put("status", "error");
@@ -312,15 +336,19 @@ public class ControladorAdmin extends HttpServlet {
                     String modoAjax = request.getParameter("modo");
 
                     double precio = (precioStr != null && !precioStr.isEmpty()) ? Double.parseDouble(precioStr) : 0.0;
-                    int stock = (stockStr != null && !stockStr.isEmpty()) ? Integer.parseInt(stockStr) : 0;
-                    double precioCompra = 0.0;
+                    int stock;
+                    double precioCompra;
+
+                    if ("edit".equals(modoAjax)) {
+                        stock = (stockStr != null && !stockStr.isEmpty()) ? Integer.parseInt(stockStr)
+                                : pDao.buscarPorId(id).getStock();
+                        precioCompra = 0; // No se actualiza en edición
+                    } else {
+                        stock = 0; // Valor por defecto para nuevos productos
+                        precioCompra = 0.0; // Valor por defecto para nuevos productos
+                    }
 
                     Producto pNew = new Producto(id, nombre, desc, precio, stock);
-
-                    // El precio de compra solo es relevante en modo 'new'
-                    if (!"edit".equals(modoAjax) && precioCompraStr != null && !precioCompraStr.isEmpty()) {
-                        precioCompra = Double.parseDouble(precioCompraStr);
-                    }
 
                     boolean exito = false;
                     if ("edit".equals(modoAjax)) {
@@ -497,35 +525,36 @@ public class ControladorAdmin extends HttpServlet {
                     String idIngreso = request.getParameter("id_ingreso");
 
                     if (idProveedor == null || idProveedor.trim().isEmpty() ||
-                        idProductos == null || idProductos.length == 0 ||
-                        cantidadesStr == null || cantidadesStr.length != idProductos.length ||
-                        costosLoteStr == null || costosLoteStr.length != idProductos.length) {
-                        
+                            idProductos == null || idProductos.length == 0 ||
+                            cantidadesStr == null || cantidadesStr.length != idProductos.length ||
+                            costosLoteStr == null || costosLoteStr.length != idProductos.length) {
+
                         ingresoJsonResponse.put("status", "error");
-                        ingresoJsonResponse.put("message", "Datos inválidos. Verifica que todos los campos estén llenos.");
+                        ingresoJsonResponse.put("message",
+                                "Datos inválidos. Verifica que todos los campos estén llenos.");
                     } else {
                         List<Map<String, Object>> productos = new java.util.ArrayList<>();
                         boolean datosValidos = true;
-                        
+
                         for (int i = 0; i < idProductos.length; i++) {
                             String idProd = idProductos[i];
                             int cant = Integer.parseInt(cantidadesStr[i]);
                             double costoLote = Double.parseDouble(costosLoteStr[i]);
-                            
+
                             if (idProd == null || idProd.trim().isEmpty() || cant <= 0 || costoLote < 0) {
                                 datosValidos = false;
                                 break;
                             }
-                            
+
                             double precioCompra = costoLote / cant; // Costo unitario
-                            
+
                             Map<String, Object> prodMap = new java.util.HashMap<>();
                             prodMap.put("id_producto", idProd);
                             prodMap.put("cantidad", cant);
                             prodMap.put("precio_compra", precioCompra);
                             productos.add(prodMap);
                         }
-                        
+
                         if (!datosValidos) {
                             ingresoJsonResponse.put("status", "error");
                             ingresoJsonResponse.put("message", "Cantidad o costo de lote no válidos.");
@@ -536,15 +565,16 @@ public class ControladorAdmin extends HttpServlet {
                             } else {
                                 exito = pDao.registrarIngresoMultiproducto(idProveedor, productos);
                             }
-                            
+
                             if (exito) {
                                 ingresoJsonResponse.put("status", "ok");
-                                ingresoJsonResponse.put("message", "edit".equals(modo) ? 
-                                        "Compra actualizada e inventario ajustado con éxito." : 
-                                        "Compra procesada e incremento de stock exitoso.");
+                                ingresoJsonResponse.put("message",
+                                        "edit".equals(modo) ? "Compra actualizada e inventario ajustado con éxito."
+                                                : "Compra procesada e incremento de stock exitoso.");
                             } else {
                                 ingresoJsonResponse.put("status", "error");
-                                ingresoJsonResponse.put("message", "No se pudo registrar la compra en la base de datos.");
+                                ingresoJsonResponse.put("message",
+                                        "No se pudo registrar la compra en la base de datos.");
                             }
                         }
                     }
@@ -627,61 +657,27 @@ public class ControladorAdmin extends HttpServlet {
                     }
                 }
 
-                List<Map<String, Object>> ventasReporte = reporteDao.ventasPorPeriodo(fechaInicio, fechaFin, periodo, estadoPedidoReporte);
-                List<Map<String, Object>> topProductos = reporteDao.productosMasVendidos(fechaInicio, fechaFin, idCategoriaReporte);
-                List<Map<String, Object>> productosBajoStock = reporteDao.productosBajoStock(limiteStock, idCategoriaReporte, idProveedorReporte);
+                List<Map<String, Object>> ventasReporte = reporteDao.ventasPorPeriodo(fechaInicio, fechaFin, periodo,
+                        estadoPedidoReporte);
+                List<Map<String, Object>> topProductos = reporteDao.productosMasVendidos(fechaInicio, fechaFin,
+                        idCategoriaReporte);
+                List<Map<String, Object>> productosBajoStock = reporteDao.productosBajoStock(limiteStock,
+                        idCategoriaReporte, idProveedorReporte);
                 List<Map<String, Object>> stockActual = reporteDao.stockActual(idCategoriaReporte, idProveedorReporte);
-                List<Map<String, Object>> ingresosInventario = reporteDao.ingresosInventario(fechaInicio, fechaFin, idProveedorReporte);
+                List<Map<String, Object>> ingresosInventario = reporteDao.ingresosInventario(fechaInicio, fechaFin,
+                        idProveedorReporte);
 
                 if ("exportReportPdf".equals(accion)) {
                     response.setContentType("application/pdf");
                     response.setHeader("Content-Disposition", "attachment; filename=reportes.pdf");
+
                     try {
-                        List<String> lines = new java.util.ArrayList<>();
-                        lines.add("Reporte de Ventas e Inventario");
-                        lines.add("Periodo: " + (fechaInicio != null && !fechaInicio.isEmpty() ? fechaInicio : "Todos") + " - " + (fechaFin != null && !fechaFin.isEmpty() ? fechaFin : "Todos"));
-                        lines.add("Periodo de agrupación: " + periodo.toUpperCase());
-                        lines.add("Categoría: " + (idCategoriaReporte != null && !idCategoriaReporte.isEmpty() ? idCategoriaReporte : "Todas"));
-                        lines.add("Proveedor: " + (idProveedorReporte != null && !idProveedorReporte.isEmpty() ? idProveedorReporte : "Todos"));
-                        lines.add("Estado de pedido: " + (estadoPedidoReporte != null && !estadoPedidoReporte.isEmpty() ? estadoPedidoReporte : "Todos"));
-                        lines.add("Límite de stock bajo: " + limiteStock);
-                        lines.add("");
-                        lines.add("Ventas por periodo:");
-                        lines.add("FECHA | VENTAS | TOTAL");
-                        SimpleDateFormat sdfPeriod = new SimpleDateFormat("yyyy-MM-dd HH:mm");
-                        for (Map<String, Object> row : ventasReporte) {
-                            Object periodoVal = row.get("periodo");
-                            String periodoText = periodoVal != null ? sdfPeriod.format(periodoVal) : "";
-                            lines.add(periodoText + " | " + row.get("ventas") + " | S/ " + row.get("total"));
-                        }
-                        lines.add("");
-                        lines.add("Productos más vendidos:");
-                        lines.add("ID | Nombre | Categoría | Cantidad | Ventas");
-                        for (Map<String, Object> row : topProductos) {
-                            lines.add(row.get("id") + " | " + row.get("nombre") + " | " + row.get("categoria") + " | " + row.get("cantidad") + " | S/ " + row.get("ventas"));
-                        }
-                        lines.add("");
-                        lines.add("Productos con stock bajo:");
-                        lines.add("ID | Nombre | Stock | Categoría | Proveedor");
-                        for (Map<String, Object> row : productosBajoStock) {
-                            lines.add(row.get("id") + " | " + row.get("nombre") + " | " + row.get("stock") + " | " + row.get("categoria") + " | " + row.get("proveedor"));
-                        }
-                        lines.add("");
-                        lines.add("Stock actual:");
-                        lines.add("ID | Nombre | Stock | Categoría | Proveedor");
-                        for (Map<String, Object> row : stockActual) {
-                            lines.add(row.get("id") + " | " + row.get("nombre") + " | " + row.get("stock") + " | " + row.get("categoria") + " | " + row.get("proveedor"));
-                        }
-                        lines.add("");
-                        lines.add("Ingresos de inventario:");
-                        lines.add("ID | Fecha | Proveedor | Total | Cantidad");
-                        for (Map<String, Object> row : ingresosInventario) {
-                            Object fechaVal = row.get("fecha");
-                            String fechaText = fechaVal != null ? sdfPeriod.format(fechaVal) : "";
-                            lines.add(row.get("id") + " | " + fechaText + " | " + row.get("proveedor") + " | S/ " + row.get("total") + " | " + row.get("cantidad"));
-                        }
-                        lines.add("");
-                        PdfGenerator.generarPdf(response.getOutputStream(), lines);
+                        // Usamos la nueva clase para generar el PDF con gráficos
+                        ReporteGraficoGenerador.generarPdf(
+                                response.getOutputStream(),
+                                ventasReporte,
+                                topProductos,
+                                fechaInicio, fechaFin);
                     } catch (Exception e) {
                         e.printStackTrace();
                         response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "No se pudo generar el PDF.");
@@ -739,19 +735,21 @@ public class ControladorAdmin extends HttpServlet {
                 if (!listaCab.isEmpty()) {
                     idProveedorCab = listaCab.get(0).getProveedor().getId();
                 }
-                
+
                 List<Map<String, Object>> detalle = pDao.listarDetalleIngreso(idIng);
                 Map<String, Object> resDetalle = new java.util.HashMap<>();
                 resDetalle.put("id_ingreso", idIng);
                 resDetalle.put("id_proveedor", idProveedorCab);
                 resDetalle.put("productos", detalle);
-                
+
                 response.getWriter().write(new Gson().toJson(resDetalle));
                 return;
             case "usuarios":
                 String busquedaUsuario = request.getParameter("q");
-                request.setAttribute("lista", uDao.listar(busquedaUsuario));
+                String filtroRol = request.getParameter("rol");
+                request.setAttribute("lista", uDao.listar(busquedaUsuario, filtroRol));
                 request.setAttribute("q", busquedaUsuario);
+                request.setAttribute("rol", filtroRol);
                 request.getRequestDispatcher("admin/usuarios.jsp").forward(request, response);
                 break;
             case "eliminarProducto":
@@ -761,14 +759,14 @@ public class ControladorAdmin extends HttpServlet {
                 break;
             case "eliminarUsuario":
                 String idUserDel = request.getParameter("id");
-                if (!sesionU.getId().equals(idUserDel)) {
+                if (idUserDel != null && !sesionU.getId().equals(idUserDel)) {
                     uDao.eliminarPermanente(idUserDel); // Llama al borrado físico
                 }
                 response.sendRedirect("admin?accion=usuarios");
                 break;
             case "cambiarEstadoUsuario":
                 String idUser = request.getParameter("id");
-                if (!sesionU.getId().equals(idUser)) {
+                if (idUser != null && !sesionU.getId().equals(idUser)) {
                     String estadoActual = uDao.obtenerEstado(idUser);
                     String nuevoEstado = "ACTIVO".equals(estadoActual) ? "INACTIVO" : "ACTIVO";
                     uDao.cambiarEstado(idUser, nuevoEstado);

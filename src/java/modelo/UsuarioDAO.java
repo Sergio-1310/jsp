@@ -33,23 +33,37 @@ public class UsuarioDAO {
         return u;
     }
 
-    public List<Usuario> listar(String busqueda) {
+    public List<Usuario> listar(String busqueda, String rol) {
         List<Usuario> lista = new ArrayList<>();
         StringBuilder sql = new StringBuilder("SELECT * FROM usuarios");
+        List<String> conditions = new ArrayList<>();
 
         if (busqueda != null && !busqueda.trim().isEmpty()) {
-            // Buscamos por nombre, apellido o email
-            sql.append(" WHERE nombre ILIKE ? OR apellido ILIKE ? OR email ILIKE ?");
+            conditions.add("(nombre ILIKE ? OR apellido ILIKE ? OR email ILIKE ?)");
         }
-        sql.append(" ORDER BY nombre");
+        if (rol != null && !rol.trim().isEmpty()) {
+            conditions.add("rol = ?");
+        }
+
+        if (!conditions.isEmpty()) {
+            sql.append(" WHERE ").append(String.join(" AND ", conditions));
+        }
+
+        sql.append(" ORDER BY nombre ASC");
 
         try (Connection con = cn.conectar();
                 PreparedStatement ps = con.prepareStatement(sql.toString())) {
+            int paramIndex = 1;
             if (busqueda != null && !busqueda.trim().isEmpty()) {
-                ps.setString(1, "%" + busqueda + "%");
-                ps.setString(2, "%" + busqueda + "%");
-                ps.setString(3, "%" + busqueda + "%");
+                String busquedaLike = "%" + busqueda + "%";
+                ps.setString(paramIndex++, busquedaLike);
+                ps.setString(paramIndex++, busquedaLike);
+                ps.setString(paramIndex++, busquedaLike);
             }
+            if (rol != null && !rol.trim().isEmpty()) {
+                ps.setString(paramIndex++, rol);
+            }
+
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Usuario u = new Usuario();

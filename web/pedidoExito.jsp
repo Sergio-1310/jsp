@@ -24,7 +24,7 @@
         <div class="w-20 h-20 bg-volt/20 text-volt rounded-full flex items-center justify-center mx-auto mb-6 no-print">
             <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
         </div>
-        <h1 class="font-display text-4xl font-800 text-white mb-4 no-print">¡PEDIDO REALIZADO!</h1>
+<h1 class="font-display text-4xl font-800 text-ink-50 mb-4 no-print">¡PEDIDO REALIZADO!</h1>
         <p class="text-ink-300 text-lg mb-12 no-print">Gracias por confiar en <span class="text-volt font-bold">TechStore</span>. Tu pedido está siendo procesado.</p>
 
             <!-- Estructura de Comprobante Peruano -->

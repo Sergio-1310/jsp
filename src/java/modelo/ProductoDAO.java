@@ -422,72 +422,28 @@ public class ProductoDAO {
     }
 
     public boolean insertar(Producto p, String idCategoria, String idProveedor, double precioCompra) {
-        // Este método ahora está obsoleto y será reemplazado por insertarConIngreso.
-        // Se mantiene por si alguna parte antigua del código aún lo llama.
-        // La lógica real se moverá a insertarConIngreso.
-        return insertarConIngreso(p, idCategoria, idProveedor, precioCompra);
+        // Lógica simplificada: solo inserta el producto. El ingreso de stock se
+        // gestiona por separado.
+        String sql = "INSERT INTO productos (id, nombre, descripcion, precio, stock, id_categoria) VALUES (?, ?, ?, ?, ?, ?)";
+        try (Connection con = cn.conectar();
+                PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, p.getId());
+            ps.setString(2, p.getNombre());
+            ps.setString(3, p.getDescripcion());
+            ps.setDouble(4, p.getPrecio());
+            ps.setInt(5, p.getStock()); // El stock será 0 por defecto
+            ps.setString(6, idCategoria);
+            return ps.executeUpdate() > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     public boolean insertarConIngreso(Producto p, String idCategoria, String idProveedor, double precioCompra) {
-        Connection con = null;
-        try {
-            con = cn.conectar();
-            con.setAutoCommit(false); // Iniciar transacción
-
-            // 1. Insertar el producto
-            String sqlProd = "INSERT INTO productos (id, nombre, descripcion, precio, stock, id_categoria) VALUES (?, ?, ?, ?, ?, ?)";
-            try (PreparedStatement psProd = con.prepareStatement(sqlProd)) {
-                psProd.setString(1, p.getId());
-                psProd.setString(2, p.getNombre());
-                psProd.setString(3, p.getDescripcion());
-                psProd.setDouble(4, p.getPrecio());
-                psProd.setInt(5, p.getStock());
-                psProd.setString(6, idCategoria);
-                psProd.executeUpdate();
-            }
-
-            // 2. Crear un nuevo ingreso para el proveedor
-            String idIngreso = generarProximoIdTabla(con, "ingresos", "I", 1, 3);
-            String sqlIngreso = "INSERT INTO ingresos (id, id_proveedor) VALUES (?, ?)";
-            try (PreparedStatement psIngreso = con.prepareStatement(sqlIngreso)) {
-                psIngreso.setString(1, idIngreso);
-                psIngreso.setString(2, idProveedor);
-                psIngreso.executeUpdate();
-            }
-
-            // 3. Vincular el producto al ingreso con su stock y precio de compra
-            String idIngresoProd = generarProximoIdTabla(con, "ingresos_productos", "IP", 2, 3);
-            String sqlIngresoProd = "INSERT INTO ingresos_productos (id, id_ingreso, id_producto, cantidad, precio_compra) VALUES (?, ?, ?, ?, ?)";
-            try (PreparedStatement psIngresoProd = con.prepareStatement(sqlIngresoProd)) {
-                psIngresoProd.setString(1, idIngresoProd);
-                psIngresoProd.setString(2, idIngreso);
-                psIngresoProd.setString(3, p.getId());
-                psIngresoProd.setInt(4, p.getStock());
-                psIngresoProd.setDouble(5, precioCompra);
-                psIngresoProd.executeUpdate();
-            }
-
-            con.commit(); // Confirmar transacción si todo fue exitoso
-            return true;
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            if (con != null) {
-                try {
-                    con.rollback(); // Revertir cambios si algo falló
-                } catch (java.sql.SQLException ex) {
-                    ex.printStackTrace();
-                }
-            }
-            return false;
-        } finally {
-            if (con != null)
-                try {
-                    con.close();
-                } catch (java.sql.SQLException e) {
-                    e.printStackTrace();
-                }
-        }
+        // Este método ya no se usa para la creación inicial de productos con stock 0.
+        // Se mantiene por si se reutiliza en otra parte del sistema.
+        return registrarIngresoExistente(p.getId(), idProveedor, p.getStock(), precioCompra);
     }
 
     public boolean actualizar(Producto p, String idCategoria) {
@@ -632,11 +588,11 @@ public class ProductoDAO {
         List<Ingreso> lista = new ArrayList<>();
         StringBuilder sql = new StringBuilder(
                 "SELECT i.id, i.fecha, prov.id as id_proveedor, prov.nombre as nombre_proveedor, " +
-                "COALESCE(SUM(ip.cantidad * ip.precio_compra), 0) as total, " +
-                "COALESCE(SUM(ip.cantidad), 0) as total_items " +
-                "FROM ingresos i " +
-                "JOIN proveedores prov ON i.id_proveedor = prov.id " +
-                "LEFT JOIN ingresos_productos ip ON i.id = ip.id_ingreso ");
+                        "COALESCE(SUM(ip.cantidad * ip.precio_compra), 0) as total, " +
+                        "COALESCE(SUM(ip.cantidad), 0) as total_items " +
+                        "FROM ingresos i " +
+                        "JOIN proveedores prov ON i.id_proveedor = prov.id " +
+                        "LEFT JOIN ingresos_productos ip ON i.id = ip.id_ingreso ");
 
         List<String> conditions = new ArrayList<>();
         if (busqueda != null && !busqueda.trim().isEmpty()) {
@@ -694,12 +650,12 @@ public class ProductoDAO {
     public List<java.util.Map<String, Object>> listarDetalleIngreso(String idIngreso) {
         List<java.util.Map<String, Object>> lista = new ArrayList<>();
         String sql = "SELECT ip.id, ip.id_producto, p.nombre as nombre_producto, ip.cantidad, ip.precio_compra " +
-                     "FROM ingresos_productos ip " +
-                     "JOIN productos p ON ip.id_producto = p.id " +
-                     "WHERE ip.id_ingreso = ? " +
-                     "ORDER BY ip.id ASC";
+                "FROM ingresos_productos ip " +
+                "JOIN productos p ON ip.id_producto = p.id " +
+                "WHERE ip.id_ingreso = ? " +
+                "ORDER BY ip.id ASC";
         try (Connection con = cn.conectar();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, idIngreso);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -719,13 +675,15 @@ public class ProductoDAO {
         return lista;
     }
 
-    public boolean actualizarIngresoMultiproducto(String idIngreso, String idProveedor, List<java.util.Map<String, Object>> productos) {
+    public boolean actualizarIngresoMultiproducto(String idIngreso, String idProveedor,
+            List<java.util.Map<String, Object>> productos) {
         Connection con = null;
         try {
             con = cn.conectar();
             con.setAutoCommit(false);
 
-            // 1. Obtener los productos y cantidades anteriores de este ingreso para revertir el stock
+            // 1. Obtener los productos y cantidades anteriores de este ingreso para
+            // revertir el stock
             String sqlSelectOld = "SELECT id_producto, cantidad FROM ingresos_productos WHERE id_ingreso = ?";
             List<java.util.Map<String, Object>> productosViejos = new ArrayList<>();
             try (PreparedStatement psSelect = con.prepareStatement(sqlSelectOld)) {

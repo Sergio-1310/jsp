@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         productoGuardadoExitosamente = false;
 
-        // Cargar datos necesarios (ID, categorías, proveedores)
+        // Cargar datos necesarios (ID, categorías)
         try {
             const response = await fetch('admin?accion=datosParaModal');
             const data = await response.json();
@@ -31,9 +31,6 @@ document.addEventListener('DOMContentLoaded', () => {
             // Llenar selects
             const catSelect = form.querySelector('select[name="id_categoria"]');
             catSelect.innerHTML = data.categorias.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
-
-            const provSelect = form.querySelector('select[name="id_proveedor"]');
-            provSelect.innerHTML = data.proveedores.map(p => `<option value="${p.id}">${p.nombre}</option>`).join('');
 
             if (modo === 'new') {
                 modalTitle.textContent = 'Registrar';
@@ -47,9 +44,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Deshabilitar campos que no se editan
                 document.getElementById('form-id-producto').classList.add('opacity-50', 'cursor-not-allowed');
                 document.getElementById('form-id-producto').readOnly = true;
-                provSelect.disabled = true;
-                form.querySelector('input[name="precio_compra"]').disabled = true;
-                form.querySelector('input[name="stock"]').disabled = true;
 
                 // Cargar datos del producto a editar
                 const prodResponse = await fetch(`admin?accion=obtenerProductoJson&id=${idProducto}`);
@@ -59,11 +53,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 form.querySelector('input[name="nombre"]').value = p.nombre;
                 form.querySelector('textarea[name="descripcion"]').value = p.descripcion;
                 form.querySelector('input[name="precio"]').value = p.precio;
-                form.querySelector('input[name="stock"]').value = p.stock;
                 if (p.categoria) {
                     catSelect.value = p.categoria.id;
                 }
-                // El proveedor no se puede cambiar, pero podrías cargarlo si lo necesitaras
 
                 modal.classList.remove('hidden');
             }

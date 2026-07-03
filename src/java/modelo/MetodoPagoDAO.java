@@ -12,15 +12,17 @@ public class MetodoPagoDAO {
         List<MetodoPago> lista = new ArrayList<>();
         String sql = "SELECT * FROM metodos_pago";
         try (Connection con = cn.conectar();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+                PreparedStatement ps = con.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 MetodoPago m = new MetodoPago();
                 m.setId(rs.getString("id"));
                 m.setNombre(rs.getString("nombre"));
                 lista.add(m);
             }
-        } catch (Exception e) { e.printStackTrace(); }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
         return lista;
     }
 
@@ -60,6 +62,34 @@ public class MetodoPagoDAO {
         try (Connection con = cn.conectar(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, m.getNombre());
             ps.setString(2, m.getId());
+            return ps.executeUpdate() > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public boolean isMetodoPagoAsociado(String id) {
+        String sql = "SELECT 1 FROM pagos WHERE id_metodo_pago = ? LIMIT 1";
+        try (Connection con = cn.conectar();
+                PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next(); // Si hay un resultado, está asociado
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return true; // Por precaución, si la comprobación falla, no permitir borrar
+        }
+    }
+
+    public boolean eliminar(String id) {
+        if (isMetodoPagoAsociado(id)) {
+            return false;
+        }
+        String sql = "DELETE FROM metodos_pago WHERE id = ?";
+        try (Connection con = cn.conectar(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, id);
             return ps.executeUpdate() > 0;
         } catch (Exception e) {
             e.printStackTrace();

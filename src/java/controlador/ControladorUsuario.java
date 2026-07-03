@@ -53,7 +53,8 @@ public class ControladorUsuario extends HttpServlet {
                 session.setAttribute("usuario", u);
 
                 if ("ADMIN".equalsIgnoreCase(u.getRol()) || "EMPLEADO".equalsIgnoreCase(u.getRol())) {
-                    response.sendRedirect("admin?accion=dashboard");
+                    // Se redirige a /admin sin acción para que muestre la página de bienvenida por defecto.
+                    response.sendRedirect("admin");
                 } else {
                     response.sendRedirect("productos");
                 }
