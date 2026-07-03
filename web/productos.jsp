@@ -133,9 +133,16 @@
         
         <div id="products-grid" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
             <c:forEach var="p" items="${productos}">
-            <div class="product-card bg-ink-800 border border-ink-600 rounded-2xl p-5 hover:border-volt/50 transition-all" 
+            <div class="product-card relative bg-ink-800 border border-ink-600 rounded-2xl p-5 hover:border-volt/50 transition-all" 
                  data-name="${p.nombre.toLowerCase()}" 
                  data-desc="${p.descripcion.toLowerCase()}">
+                
+                <button class="btn-favorito absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-ink-950/60 backdrop-blur flex items-center justify-center hover:scale-110 transition-transform"
+                        data-id="${p.id}" onclick="toggleFavorito(this, event)" title="Agregar a favoritos">
+                    <svg class="w-5 h-5 fill-none text-ink-50 transition-colors" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6.716-4.35-9.428-8.09C.688 10.318 1.1 6.6 4.05 4.99c2.16-1.18 4.79-.62 6.2 1.28.4.53.68 1.1.75 1.28.07-.18.35-.75.75-1.28 1.41-1.9 4.04-2.46 6.2-1.28 2.95 1.61 3.36 5.33 1.48 7.92C18.716 16.65 12 21 12 21z"/>
+                    </svg>
+                </button>
                 <div class="h-40 bg-ink-700 rounded-xl mb-4 flex items-center justify-center overflow-hidden font-display text-4xl text-ink-500">
                     <c:choose>
                         <c:when test="${not empty p.imagen}"><img src="img/${p.imagen}" alt="${p.nombre}" class="w-full h-full object-cover"></c:when>
@@ -193,6 +200,7 @@
         });
     </script>
     <script src="js/productos.js" defer></script>
+    
     <%@ include file="footer.jsp" %>
 </body>
 </html>

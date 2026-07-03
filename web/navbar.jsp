@@ -88,6 +88,12 @@
             </div>
             </c:if>
         </div>
+        <button onclick="location.href='favoritos?accion=ver'" class="relative w-10 h-10 flex items-center justify-center bg-ink-800 border border-ink-600 rounded-full text-ink-300 hover:text-volt hover:border-volt/50 transition-all" title="Mis favoritos">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21s-6.716-4.35-9.428-8.09C.688 10.318 1.1 6.6 4.05 4.99c2.16-1.18 4.79-.62 6.2 1.28.4.53.68 1.1.75 1.28.07-.18.35-.75.75-1.28 1.41-1.9 4.04-2.46 6.2-1.28 2.95 1.61 3.36 5.33 1.48 7.92C18.716 16.65 12 21 12 21z"/>
+            </svg>
+            <span id="fav-count-badge" class="hidden absolute -top-1 -right-1 bg-volt text-ink-950 text-[10px] font-900 w-4.5 h-4.5 flex items-center justify-center rounded-full border-2 border-ink-900 animate-pop">0</span>
+        </button>
         <button onclick="document.getElementById('cart-sidebar').classList.add('open'); updateSidebarTotal();" class="relative w-10 h-10 flex items-center justify-center bg-ink-800 border border-ink-600 rounded-full text-ink-300 hover:text-volt hover:border-volt/50 transition-all">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
             <c:set var="cartSize" value="${not empty usuario ? fn:length(items_c) : fn:length(guestCart)}" />
@@ -154,3 +160,4 @@
 
 <!-- Carga del archivo externo -->
 <script src="js/navbar.js" defer></script>
+<script src="js/favoritos.js" defer></script>
