@@ -85,7 +85,14 @@
                         </div>
                         <div class="flex items-center justify-between">
                             <span class="text-volt font-display text-xl font-800">S/ ${p.precio}</span>
-                            <button onclick="addToCart('${p.id}')" class="bg-ink-100 text-ink-950 px-5 py-2 rounded-xl text-xs font-800 hover:bg-volt transition-colors">AGREGAR</button>
+                            <c:choose>
+                                <c:when test="${p.stock > 0}">
+                                    <button onclick="addToCart('${p.id}')" class="bg-ink-100 text-ink-950 px-5 py-2 rounded-xl text-xs font-800 hover:bg-volt transition-colors">AGREGAR</button>
+                                </c:when>
+                                <c:otherwise>
+                                    <button disabled class="bg-ink-700 text-ink-500 px-5 py-2 rounded-xl text-xs font-800 cursor-not-allowed">AGOTADO</button>
+                                </c:otherwise>
+                            </c:choose>
                         </div>
                     </div>
                 </div>
@@ -104,7 +111,7 @@
             <div class="auto-scroll flex overflow-x-auto gap-6 pb-6 no-scrollbar">
                 <c:forEach var="p" items="${ultimos}">
                 <div class="flex-none w-[450px] bg-ink-800 border border-ink-700 rounded-[2rem] p-4 flex gap-5 hover:border-volt/40 transition-all group">
-                    <div class="relative w-32 h-32 bg-ink-900 rounded-2xl flex items-center justify-center overflow-hidden font-display text-3xl text-ink-600 group-hover:text-volt transition-colors">
+                    <div class="relative w-32 h-32 bg-ink-900 rounded-2xl flex items-center justify-center overflow-visible font-display text-3xl text-ink-600 group-hover:text-volt transition-colors">
                         <c:choose>
                             <c:when test="${not empty p.imagen}"><img src="img/${p.imagen}" alt="${p.nombre}" class="w-full h-full object-cover"></c:when>
                             <c:otherwise>${p.nombre.charAt(0)}</c:otherwise>
@@ -118,7 +125,14 @@
                         </div>
                         <div class="flex items-center justify-between">
                             <span class="text-volt font-display text-xl font-800">S/ ${p.precio}</span>
-                            <button onclick="addToCart('${p.id}')" class="bg-ink-100 text-ink-950 px-5 py-2 rounded-xl text-xs font-800 hover:bg-volt transition-colors">AGREGAR</button>
+                            <c:choose>
+                                <c:when test="${p.stock > 0}">
+                                    <button onclick="addToCart('${p.id}')" class="bg-ink-100 text-ink-950 px-5 py-2 rounded-xl text-xs font-800 hover:bg-volt transition-colors">AGREGAR</button>
+                                </c:when>
+                                <c:otherwise>
+                                    <button disabled class="bg-ink-700 text-ink-500 px-5 py-2 rounded-xl text-xs font-800 cursor-not-allowed">AGOTADO</button>
+                                </c:otherwise>
+                            </c:choose>
                         </div>
                     </div>
                 </div>
@@ -146,7 +160,14 @@
                 <p class="text-ink-400 text-sm mb-4 line-clamp-2">${p.descripcion}</p>
                 <div class="flex items-center justify-between">
                     <span class="text-volt font-display text-xl font-800">S/ ${p.precio}</span>
-                    <button onclick="addToCart('${p.id}')" class="bg-volt text-ink-950 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-volt-dark">AGREGAR</button>
+                    <c:choose>
+                        <c:when test="${p.stock > 0}">
+                            <button onclick="addToCart('${p.id}')" class="bg-volt text-ink-950 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-volt-dark">AGREGAR</button>
+                        </c:when>
+                        <c:otherwise>
+                            <button disabled class="bg-ink-700 text-ink-500 px-3 py-1.5 rounded-lg text-xs font-bold cursor-not-allowed">AGOTADO</button>
+                        </c:otherwise>
+                    </c:choose>
                 </div>
             </div>
             </c:forEach>

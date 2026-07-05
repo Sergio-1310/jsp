@@ -10,6 +10,8 @@ import conexion.Conexion;
 import modelo.Usuario;
 import com.google.gson.Gson;
 import modelo.Comentario;
+import modelo.Pedido;
+import modelo.PedidoDAO;
 import modelo.ComentarioDAO;
 
 @WebServlet("/pedidos")
@@ -178,58 +180,17 @@ public class ControladorPedido extends HttpServlet {
 
     private void verMisPedidos(HttpServletRequest request, HttpServletResponse response, Usuario u)
             throws ServletException, IOException {
-        Conexion con = new Conexion();
-        List<Map<String, Object>> pedidosList = new ArrayList<>();
+        // Se reutiliza el PedidoDAO para obtener los pedidos.
+        // Este DAO ya tiene la consulta correcta que obtiene el estado desde la tabla
+        // 'pedidos'.
+        PedidoDAO pDao = new PedidoDAO();
 
-        try (Connection cn = con.conectar()) {
-            String sqlPedidos = "SELECT p.id, p.fecha, p.estado, pag.monto, mp.nombre as metodo_pago, "
-                    + "d.direccion, d.ciudad, d.referencia "
-                    + "FROM pedidos p "
-                    + "LEFT JOIN pagos pag ON p.id = pag.id_pedido "
-                    + "LEFT JOIN metodos_pago mp ON pag.id_metodo_pago = mp.id "
-                    + "LEFT JOIN envios e ON p.id = e.id_pedido "
-                    + "LEFT JOIN direcciones d ON e.id_direccion = d.id "
-                    + "WHERE p.id_usuario = ? "
-                    + "ORDER BY p.fecha DESC";
+        // El método listarPorUsuario obtiene la lista de objetos Pedido, que es lo que
+        // espera pedidos.jsp
+        List<Pedido> pedidos = pDao.listarPorUsuario(u.getId());
 
-            PreparedStatement ps = cn.prepareStatement(sqlPedidos);
-            ps.setString(1, u.getId());
-            ResultSet rs = ps.executeQuery();
-
-            while (rs.next()) {
-                Map<String, Object> p = new HashMap<>();
-                String idPed = rs.getString("id");
-                p.put("id", idPed);
-                p.put("fecha", rs.getTimestamp("fecha"));
-                p.put("estado", rs.getString("estado"));
-                p.put("monto", rs.getDouble("monto"));
-                p.put("metodo_pago", rs.getString("metodo_pago"));
-                p.put("direccion", rs.getString("direccion"));
-                p.put("ciudad", rs.getString("ciudad"));
-                p.put("referencia", rs.getString("referencia"));
-
-                List<Map<String, Object>> detalles = new ArrayList<>();
-                String sqlDet = "SELECT pd.id as id_detalle, pd.cantidad, pd.precio, pr.nombre FROM pedidos_detalle pd JOIN productos pr ON pd.id_producto = pr.id WHERE pd.id_pedido = ?";
-                try (PreparedStatement psD = cn.prepareStatement(sqlDet)) {
-                    psD.setString(1, idPed);
-                    ResultSet rsD = psD.executeQuery();
-                    while (rsD.next()) {
-                        Map<String, Object> d = new HashMap<>();
-                        d.put("id", rsD.getString("id_detalle"));
-                        d.put("nombre", rsD.getString("nombre"));
-                        d.put("cantidad", rsD.getInt("cantidad"));
-                        d.put("precio", rsD.getDouble("precio"));
-                        detalles.add(d);
-                    }
-                }
-                p.put("detalles", detalles);
-                pedidosList.add(p);
-            }
-            request.setAttribute("pedidos", pedidosList);
-            request.getRequestDispatcher("pedidos.jsp").forward(request, response);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        request.setAttribute("pedidos", pedidos);
+        request.getRequestDispatcher("pedidos.jsp").forward(request, response);
     }
 
     private void verExito(HttpServletRequest request, HttpServletResponse response, Usuario u)
@@ -294,7 +255,6 @@ public class ControladorPedido extends HttpServlet {
         request.setAttribute("productosConResenas", comentarioDAO.listarAgrupadoPorUsuario(u.getId()));
         request.getRequestDispatcher("resenas.jsp").forward(request, response);
     }
-
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)

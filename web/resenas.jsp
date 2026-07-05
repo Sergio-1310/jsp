@@ -100,7 +100,7 @@
     </div>
     <!-- Modal de edición (requerido por js/resenas.js) -->
     <div id="review-edit-modal" class="hidden fixed inset-0 bg-ink-950/70 items-center justify-center z-50">
-        <div class="bg-ink-800 border border-ink-700 rounded-[2rem] w-full max-w-lg p-6 md:p-8">
+        <div class="bg-ink-800 border border-ink-700 rounded-[2rem] w-full max-w-lg p-6 md:p-8 dark:bg-ink-800">
             <div class="flex items-start justify-between mb-6">
                 <div>
                     <h3 class="text-ink-50 font-display font-800 text-xl">Editar reseña</h3>
@@ -123,7 +123,7 @@
             </div>
 
             <div class="mt-6 flex items-center justify-end gap-3">
-                <button type="button" class="px-5 py-3 rounded-2xl border border-ink-700 text-ink-300 hover:text-ink-50" onclick="(function(){const m=document.getElementById('review-edit-modal'); if(m){m.classList.add('hidden'); m.classList.remove('flex');}})();">Cancelar</button>
+                <button type="button" class="px-5 py-3 rounded-2xl border border-ink-700 text-ink-300 hover:text-ink-50 hover:bg-ink-900/20 dark:hover:bg-ink-900/20" onclick="(function(){const m=document.getElementById('review-edit-modal'); if(m){m.classList.add('hidden'); m.classList.remove('flex');}})();">Cancelar</button>
                 <button type="button" class="px-6 py-3 rounded-2xl bg-volt text-ink-950 font-display font-800 hover:bg-volt-dark" onclick="submitEditComentario();">Guardar</button>
             </div>
         </div>

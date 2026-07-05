@@ -47,6 +47,14 @@ public class ControladorDireccion extends HttpServlet {
                     request.getParameter("id"));
         }
 
+        if ("Editar".equalsIgnoreCase(accion)) {
+            dao.actualizarDireccion(
+                    request.getParameter("id"),
+                    request.getParameter("direccion"),
+                    request.getParameter("referencia"),
+                    request.getParameter("ciudad"));
+        }
+
         response.sendRedirect("perfil");
     }
 

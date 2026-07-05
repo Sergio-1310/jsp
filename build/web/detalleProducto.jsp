@@ -34,12 +34,7 @@
                 <h1 class="font-display text-4xl font-800 text-ink-100 mb-4">${p.nombre}</h1>
                 <p class="text-ink-300 leading-relaxed mb-6">${p.descripcion}</p>
 
-                <c:if test="${not empty nombreProveedor}">
-                <div class="flex items-center gap-3 p-4 bg-ink-800 border border-ink-600 rounded-2xl mb-8">
-                    <span class="text-[10px] text-ink-500 font-900 uppercase tracking-widest shrink-0">Proveedor</span>
-                    <span class="text-sm font-semibold text-ink-100">${nombreProveedor}</span>
-                </div>
-                </c:if>
+                
 
                 <div class="font-display text-5xl font-800 text-volt mb-8">S/ ${p.precio}</div>
 
@@ -55,6 +50,9 @@
                     <div class="flex-1">
                         <p class="text-xs font-bold mb-3 ${p.stock < 10 ? 'text-yellow-400' : 'text-ink-400'}">
                             <c:choose>
+                                <c:when test="${p.stock == 0}">
+                                    <span class="text-red-400">Producto agotado</span>
+                                </c:when>
                                 <c:when test="${p.stock < 10}">
                                     Solo ${p.stock} unidades disponibles
                                 </c:when>
@@ -63,7 +61,14 @@
                                 </c:otherwise>
                             </c:choose>
                         </p>
-                        <button onclick="addToCart('${p.id}')" class="w-full bg-volt text-ink-950 py-3 rounded-xl font-display font-800 hover:bg-volt-dark transition-all">AÑADIR AL CARRITO</button>
+                        <c:choose>
+                            <c:when test="${p.stock > 0}">
+                                <button onclick="addToCart('${p.id}')" class="w-full bg-volt text-ink-950 py-3 rounded-xl font-display font-800 hover:bg-volt-dark transition-all">AÑADIR AL CARRITO</button>
+                            </c:when>
+                            <c:otherwise>
+                                <button disabled class="w-full bg-ink-700 text-ink-500 py-3 rounded-xl font-display font-800 cursor-not-allowed">SIN STOCK</button>
+                            </c:otherwise>
+                        </c:choose>
                     </div>
                 </div>
             </div>

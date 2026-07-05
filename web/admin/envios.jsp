@@ -41,10 +41,11 @@
             <div class="w-full md:w-64">
                 <select id="select-estado" class="w-full bg-ink-900 border border-ink-700 rounded-2xl py-4 px-6 text-ink-100 focus:border-volt/50 outline-none">
                     <option value="">Todos los estados</option>
-                    <option value="PREPARACION">PREPARACIÓN</option>
+                    <option value="SOLICITADO">SOLICITADO</option>
+                    <option value="EMPAQUE">EMPAQUE</option>
                     <option value="EN_CAMINO">EN CAMINO</option>
                     <option value="ENTREGADO">ENTREGADO</option>
-                    <option value="CANCELADO">CANCELADO</option>
+                    <option value="NO_ENTREGADO">NO ENTREGADO</option>
                 </select>
             </div>
         </div>
@@ -70,16 +71,20 @@
                                 <div class="text-[11px] text-ink-500 mt-1 font-mono">${e.ciudad}</div>
                             </td>
                             <td class="p-6">
-                                <span class="px-3 py-1 rounded-lg text-xs font-bold ${e.estado == 'ENTREGADO' ? 'bg-green-500/20 text-green-400' : (e.estado == 'CANCELADO' ? 'bg-red-500/20 text-red-400' : 'bg-volt/20 text-volt')}">
+                                <span class="px-3 py-1 rounded-lg text-xs font-bold ${e.estado == 'ENTREGADO' ? 'bg-green-500/20 text-green-400' : (e.estado == 'NO_ENTREGADO' ? 'bg-red-500/20 text-red-400' : 'bg-volt/20 text-volt')}">
                                     ${e.estado}
                                 </span>
                             </td>
                             <td class="p-6 text-right">
-                                <button onclick="abrirModalEditarEnvio('${e.id}')" class="px-4 py-2 bg-volt text-ink-950 hover:bg-volt-dark rounded-xl text-xs font-display font-800 tracking-wider transition-all uppercase">
-                                    Editar
-                                </button>
+                                <div class="flex items-center justify-end">
+                                    <button onclick="abrirModalEditarEnvio('${e.id}')" class="w-10 h-10 rounded-xl bg-ink-900 flex items-center justify-center text-ink-400 hover:text-volt hover:border-volt/30 border border-ink-700 transition-all" title="Editar">
+                                        <i class="fas fa-pen-nib text-sm"></i>
+                                    </button>
+                                </div>
                             </td>
+
                         </tr>
+
                     </c:forEach>
                 </tbody>
             </table>
@@ -111,10 +116,11 @@
                 <div class="space-y-2">
                     <label class="text-[10px] font-900 text-ink-400 uppercase tracking-[0.2em] ml-2">Nuevo Estado</label>
                     <select name="estado" id="form-estado-envio" required class="w-full bg-ink-900 border border-ink-700 rounded-2xl py-4 px-6 text-ink-100 focus:border-volt/50 outline-none">
-                        <option value="PREPARACION">PREPARACIÓN</option>
+                        <option value="SOLICITADO">SOLICITADO</option>
+                        <option value="EMPAQUE">EMPAQUE</option>
                         <option value="EN_CAMINO">EN CAMINO</option>
                         <option value="ENTREGADO">ENTREGADO</option>
-                        <option value="CANCELADO">CANCELADO</option>
+                        <option value="NO_ENTREGADO">NO ENTREGADO</option>
                     </select>
                 </div>
 

@@ -1,58 +1,119 @@
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', () => {
     const modal = document.getElementById('modal-metodo');
-    const btnAbrir = document.getElementById('btn-abrir-modal');
     const form = document.getElementById('form-metodo');
-    const title = document.getElementById('modal-title-accion');
-    const btnText = document.getElementById('modal-button-text');
-    const inputId = document.getElementById('form-id-metodo');
-    const inputNombre = document.getElementById('form-nombre-metodo');
+    const modalTitle = document.getElementById('modal-title-accion');
+    const modalButtonText = document.getElementById('modal-button-text');
+    const formIdInput = document.getElementById('form-id-metodo');
+    const formNombreInput = document.getElementById('form-nombre-metodo');
+    let guardadoExitoso = false;
 
-    btnAbrir.addEventListener('click', function () {
-        abrirModalMetodo('new');
+    // Abrir modal para NUEVO método
+    document.getElementById('btn-abrir-modal')?.addEventListener('click', () => {
+        guardadoExitoso = false;
+        form.reset();
+        form.querySelector('input[name="modo"]').value = 'new';
+        formIdInput.value = '';
+        modalTitle.textContent = 'Registrar';
+        modalButtonText.textContent = 'Guardar Método';
+        modal.classList.remove('hidden');
     });
 
-    form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        const formData = new FormData(form);
+    // Abrir modal para EDITAR método
+    window.abrirModalEditarMetodo = async (id) => {
+        guardadoExitoso = false;
+        form.reset();
+        form.querySelector('input[name="modo"]').value = 'edit';
+        modalTitle.textContent = 'Editar';
+        modalButtonText.textContent = 'Actualizar Método';
 
-        fetch('admin', {
-            method: 'POST',
-            body: formData
-        })
+        try {
+            const response = await fetch(`admin?accion=obtenerMetodoPagoJson&id=${id}`);
+            const data = await response.json();
+            formIdInput.value = data.id;
+            formNombreInput.value = data.nombre;
+            modal.classList.remove('hidden');
+        } catch (error) {
+            showToast('No se pudieron cargar los datos del método de pago.', 'error');
+        }
+    };
+
+    // Cerrar modal
+    window.cerrarModalMetodo = () => {
+        modal.classList.add('hidden');
+        if (guardadoExitoso) {
+            window.location.reload();
+        }
+    };
+
+    // Enviar formulario (Crear/Editar)
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitButton = form.querySelector('button[type="submit"]');
+        const originalButtonText = modalButtonText.textContent;
+        submitButton.disabled = true;
+        modalButtonText.textContent = 'GUARDANDO...';
+
+        try {
+            const formData = new FormData(form);
+            const response = await fetch('admin', { method: 'POST', body: formData });
+            const result = await response.json();
+
+            if (result.status === 'ok') {
+                showToast(result.message, 'ok');
+                guardadoExitoso = true;
+                setTimeout(() => cerrarModalMetodo(), 1500);
+            } else {
+                showToast(result.message, 'error');
+            }
+        } catch (error) {
+            showToast('Error de conexión. No se pudo procesar la solicitud.', 'error');
+        } finally {
+            submitButton.disabled = false;
+            modalButtonText.textContent = originalButtonText;
+        }
+    });
+
+    // Eliminar método
+    window.eliminarMetodo = (id) => {
+        if (!confirm('¿Estás seguro de que deseas ELIMINAR este método de pago? Esta acción no se puede deshacer.')) return;
+
+        fetch(`admin?accion=eliminarMetodoPagoAjax&id=${id}`)
             .then(response => response.json())
             .then(data => {
                 if (data.status === 'ok') {
-                    window.location.reload();
+                    showToast(data.message, 'ok');
+                    const filaParaEliminar = document.querySelector(`button[onclick="eliminarMetodo('${id}')"]`).closest('tr');
+                    if (filaParaEliminar) {
+                        filaParaEliminar.style.transition = 'opacity 0.5s, transform 0.5s';
+                        filaParaEliminar.style.opacity = '0';
+                        filaParaEliminar.style.transform = 'translateX(20px)';
+                        setTimeout(() => filaParaEliminar.remove(), 500);
+                    }
                 } else {
-                    alert(data.message || 'Error al guardar el método de pago.');
+                    showToast(data.message, 'error');
                 }
             });
-    });
-
-    window.abrirModalEditarMetodo = function (id) {
-        fetch(`admin?accion=obtenerMetodoPagoJson&id=${id}`)
-            .then(response => response.json())
-            .then(data => {
-                abrirModalMetodo('edit');
-                inputId.value = data.id;
-                inputNombre.value = data.nombre;
-            });
     };
 
-    function abrirModalMetodo(modo) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        title.textContent = modo === 'edit' ? 'Editar' : 'Registrar';
-        btnText.textContent = modo === 'edit' ? 'Actualizar Método' : 'Guardar Método';
-        form.querySelector('input[name="modo"]').value = modo;
-        if (modo === 'new') {
-            inputId.value = '';
-            inputNombre.value = '';
-        }
+    // Función para mostrar notificaciones (toast)
+    function showToast(message, type = 'ok') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const isOk = type === 'ok';
+        const toast = document.createElement('div');
+        toast.className = `flex items-center gap-4 p-5 rounded-[1.5rem] shadow-2xl border toast-anim z-50 
+            ${isOk ? 'bg-volt text-ink-950 border-volt/40' : 'bg-red-500 text-white border-red-400 shadow-red-900/20'}`;
+
+        toast.innerHTML = `
+            <div class="w-10 h-10 rounded-full ${isOk ? 'bg-black/10' : 'bg-white/20'} flex items-center justify-center">
+                <i class="fas ${isOk ? 'fa-check' : 'fa-triangle-exclamation'}"></i>
+            </div>
+            <div>
+                <p class="font-display font-900 text-xs tracking-[0.2em] uppercase">${isOk ? '¡Éxito!' : '¡Error!'}</p>
+                <p class="text-[11px] font-bold opacity-90 leading-tight">${message}</p>
+            </div>`;
+
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 5000);
     }
-
-    window.cerrarModalMetodo = function () {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-    };
 });

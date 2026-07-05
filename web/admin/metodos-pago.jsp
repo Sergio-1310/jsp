@@ -52,9 +52,12 @@
                             <td class="p-6 font-mono text-volt">${m.id}</td>
                             <td class="p-6 text-ink-200">${m.nombre}</td>
                             <td class="p-6 text-right">
-                                <div class="h-full flex items-center justify-end">
+                                <div class="h-full flex items-center justify-end gap-2">
                                     <button onclick="abrirModalEditarMetodo('${m.id}')" class="w-10 h-10 rounded-xl bg-ink-900 flex items-center justify-center text-ink-400 hover:text-volt hover:border-volt/30 border border-ink-700 transition-all">
                                         <i class="fas fa-pen-nib text-sm"></i>
+                                    </button>
+                                    <button onclick="eliminarMetodo('${m.id}')" class="w-10 h-10 rounded-xl bg-ink-900 flex items-center justify-center text-ink-400 hover:text-red-500 hover:border-red-500/30 border border-ink-700 transition-all">
+                                        <i class="fas fa-trash-can text-sm"></i>
                                     </button>
                                 </div>
                             </td>
@@ -90,6 +93,10 @@
                 </div>
             </form>
         </div>
+    </div>
+
+    <%-- Contenedor para las notificaciones (toasts) --%>
+    <div id="toast-container" class="fixed bottom-8 right-8 z-[100] space-y-3">
     </div>
 
     <script src="${pageContext.request.contextPath}/admin/js/metodos-pago.js" defer></script>

@@ -92,11 +92,11 @@
                                     <c:set var="confirmMsg" value="${c.estado == 'ACTIVO' ? '¿Seguro que deseas DESACTIVAR este comentario?' : '¿Seguro que deseas ACTIVAR este comentario?'}" />
                                     <c:set var="icon" value="${c.estado == 'ACTIVO' ? 'fa-eye-slash' : 'fa-eye'}" />
                                     <c:set var="color" value="${c.estado == 'ACTIVO' ? 'hover:text-yellow-400 hover:border-yellow-400/30' : 'hover:text-green-400 hover:border-green-400/30'}" />
-                                    <a href="admin?accion=cambiarEstadoComentario&id=${c.id}&estadoActual=${c.estado}" title="${c.estado == 'ACTIVO' ? 'Desactivar' : 'Activar'}" 
+                                    <button onclick="toggleComentario('${c.id}', '${c.estado}')" title="${c.estado == 'ACTIVO' ? 'Desactivar' : 'Activar'}" 
                                             class="w-10 h-10 rounded-xl bg-ink-900 flex items-center justify-center text-ink-400 ${color} border border-ink-700 transition-all">
                                         <i class="fas ${icon} text-sm"></i>
-                                    </a>
-                                    <button title="Eliminar Comentario" onclick="if(confirm('¿Estás seguro de que deseas ELIMINAR este comentario permanentemente?')) window.location.href='admin?accion=eliminarComentario&id=${c.id}'" 
+                                    </button>
+                                    <button title="Eliminar Comentario" onclick="eliminarComentario('${c.id}')" 
                                             class="w-10 h-10 rounded-xl bg-ink-900 flex items-center justify-center text-ink-400 hover:text-red-500 hover:border-red-500/30 border border-ink-700 transition-all">
                                         <i class="fas fa-trash-alt text-sm"></i>
                                     </button>
@@ -114,6 +114,9 @@
         </div>
     </main>
 
+    <!-- Contenedor para Toasts -->
+    <div id="toast-container" class="fixed top-10 right-10 z-[100] space-y-3"></div>
+    <script src="${pageContext.request.contextPath}/admin/js/comentarios.js" defer></script>
     <script>
         function updateThemeUI() {
             const isDark = document.documentElement.classList.contains('dark');

@@ -57,6 +57,8 @@
             </div>
         </div>
 
+
+
         <div class="bg-ink-800 border border-ink-700 rounded-[2.5rem] overflow-hidden shadow-2xl">
             <table class="w-full text-left border-collapse">
                 <thead class="bg-ink-900/40">
@@ -97,12 +99,14 @@
                             </td>
                             <td class="p-6 text-right">
                                 <div class="flex items-center justify-end gap-3">
-                                    <button onclick="observarIngreso('${i.id}')" class="px-4 py-2 bg-ink-900 text-ink-300 hover:text-volt hover:bg-ink-700/50 rounded-xl text-xs font-bold transition-all flex items-center gap-2">
-                                        <i class="fas fa-eye"></i> Observar
+                                    <button onclick="observarIngreso('${i.id}')" class="w-10 h-10 rounded-xl bg-ink-900 flex items-center justify-center text-ink-400 hover:text-volt hover:border-volt/30 border border-ink-700 transition-all" title="Observar">
+                                        <i class="fas fa-eye text-sm"></i>
                                     </button>
-                                    <button onclick="editarIngreso('${i.id}')" class="px-4 py-2 bg-volt text-ink-950 hover:bg-volt-dark rounded-xl text-xs font-display font-800 tracking-wider transition-all flex items-center gap-2 uppercase">
-                                        <i class="fas fa-edit"></i> Editar
+
+                                    <button onclick="editarIngreso('${i.id}')" class="w-10 h-10 rounded-xl bg-ink-900 flex items-center justify-center text-ink-400 hover:text-volt hover:border-volt/30 border border-ink-700 transition-all" title="Editar">
+                                        <i class="fas fa-edit text-sm"></i>
                                     </button>
+
                                 </div>
                             </td>
                         </tr>
@@ -352,6 +356,10 @@
 
             inputBusqueda.addEventListener('input', filterTable);
             selectProveedor.addEventListener('change', filterTable);
+
+
+
+
 
             // Cargar proveedores en el filtro (y datos para el modal)
             fetch(`${window.ADMIN_URL}?accion=datosParaModalIngreso`) // Usamos la acción unificada
